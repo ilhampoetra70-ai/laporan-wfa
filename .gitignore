@@ -1,0 +1,55 @@
+# Build, packaging, and distribution artifacts
+.build/
+build/
+dist/
+*.spec
+*.egg-info/
+
+# Python caches and environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Node / Playwright / UI review artifacts
+node_modules/
+.impeccable/
+playwright-report/
+test-results/
+
+# User runtime data, exports, backups, logs, and locks
+data/
+exports/
+backups/
+*.log
+*.lock
+desktop-state.json
+desktop-port.json
+updater-settings.json
+update-receipt.json
+
+# Secrets and local environment files
+.env
+.env.*
+*secret*
+*token*
+*.pem
+*.key
+
+# Personal monthly archives and generated documents in this workspace
+Juli/
+Agustus/
+September/
+Oktober WFA 2026/
+November WFA 2026/
+*.pdf
+*.docx
+*.pages.json
+lohloh.png
+lohloh1.png
+Picture1.jpg
+logo-bawaslu-ri.png
+Retail_Performance_Analytical_Brief.html

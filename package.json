@@ -1,0 +1,12 @@
+{
+  "name": "laporan-wfa-local",
+  "private": true,
+  "scripts": {
+    "test": "python scripts/check-workspaces.py && node scripts/ui-regressions.cjs",
+    "test:ui": "node scripts/ui-regressions.cjs",
+    "test:exports": "python scripts/check-exports.py"
+  },
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

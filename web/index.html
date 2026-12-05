@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#b42332">
+  <title>Laporan Kinerja WFA v1.0.0 — Bawaslu Tojo Una-Una</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23b42332'/%3E%3Cpath d='m9 12 5 17 6-12 6 12 5-17' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+  <script src="workspace.js" defer></script>
+  <script src="persistence.js" defer></script>
+  <script src="autofill.js" defer></script>
+  <script src="session.js" defer></script>
+  <script src="documentation.js" defer></script>
+  <script src="paraf.js" defer></script>
+  <script src="lembur.js" defer></script>
+  <script src="updater.js" defer></script>
+</head>
+<body>
+  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 11h18m-13 5h2m4 0h2"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M8 13h8m-8 4h5"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 16v4h14v-4"/></symbol>
+    <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m16 3 5 5M4 20l5-1L21 7a2.1 2.1 0 0 0-4-4L5 15Z"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10h.01"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7V5a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V3H3v13h5"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 8M3 4v6h6"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1.5"/><path d="m3 17 5-5 4 4 4-6 5 7"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-table" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10M15 10v10"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></symbol>
+    <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3"/></symbol>
+  </svg>
+  <a class="skip-link" href="#main-content">Lewati ke isi utama</a>
+  <header class="app-header"><div class="header-inner">
+    <a class="brand" href="/" aria-label="Laporan WFA, halaman utama"><span class="brand-mark">w<span>f</span>a.</span><span class="brand-copy"><strong>Laporan WFA</strong><span>Bawaslu Kabupaten Tojo Una-Una</span></span></a>
+    <nav class="module-switcher" aria-label="Pilih halaman aplikasi">
+      <button type="button" class="module-switch-btn active" id="btn-module-wfa" aria-pressed="true"><svg class="icon icon-small" aria-hidden="true"><use href="#i-file"/></svg> Laporan WFA</button>
+      <button type="button" class="module-switch-btn" id="btn-module-lembur" aria-pressed="false"><svg class="icon icon-small" aria-hidden="true"><use href="#i-clock"/></svg> Dokumen Lembur</button>
+      <button type="button" class="module-switch-btn" id="btn-module-settings" aria-pressed="false"><svg class="icon icon-small" aria-hidden="true"><use href="#i-sliders"/></svg> Pengaturan</button>
+    </nav>
+    <div class="header-meta">
+      <button type="button" class="btn btn-outline-secondary btn-sm btn-update-nav" id="btn-open-update-dialog" aria-label="Pembaruan aplikasi">
+        <svg class="icon icon-small" aria-hidden="true"><use href="#i-refresh"/></svg>
+        <span>Pembaruan</span>
+        <span class="update-version-pill" id="header-version-label">v1.0.0</span>
+        <span class="update-dot" id="update-badge-dot" hidden aria-hidden="true"></span>
+      </button>
+      <span class="local-indicator"><span class="status-dot"></span> Ruang kerja lokal</span>
+      <span class="header-divider"></span>
+      <button class="avatar" id="btn-profile-shortcut" aria-label="Buka profil pegawai">MI</button>
+    </div>
+  </div></header>
+  <main class="main-wrapper" id="main-content">
+    <div id="module-wfa">
+    <div class="page-heading"><div><h1>Laporan kinerja</h1><p>Catat kegiatan harian. Siapkan laporan dengan lebih mudah.</p></div><div class="page-actions">
+      <button type="button" class="btn btn-outline-secondary btn-icon" id="btn-wfa-direct-print" title="Cetak langsung seluruh laporan" aria-label="Cetak langsung seluruh laporan"><svg class="icon"><use href="#i-printer"/></svg></button>
+      <button class="btn btn-outline-secondary" id="btn-preview-all"><svg class="icon"><use href="#i-eye"/></svg> Pratinjau</button>
+      <details class="export-menu" id="export-menu"><summary class="btn btn-primary" id="btn-export-menu"><svg class="icon"><use href="#i-download"/></svg> Ekspor laporan <svg class="icon icon-small"><use href="#i-chevron"/></svg></summary><div class="export-options"><p>Seluruh kegiatan pada periode ini</p>
+        <button id="btn-export-pdf"><svg class="icon"><use href="#i-file"/></svg><span><strong>Unduh PDF</strong><small>Satu dokumen, siap dicetak</small></span></button>
+        <button id="btn-export-docx"><svg class="icon"><use href="#i-edit"/></svg><span><strong>Unduh Word (.docx)</strong><small>Satu dokumen, dapat diedit</small></span></button>
+        <button id="btn-export-zip"><svg class="icon"><use href="#i-folder"/></svg><span><strong>Unduh paket ZIP</strong><small>Dokumen gabungan dan per tanggal</small></span></button>
+        <button id="btn-save-local"><svg class="icon"><use href="#i-folder"/></svg><span><strong>Simpan ke folder komputer</strong><small id="save-folder-hint">Oktober WFA 2026</small></span></button>
+      </div></details>
+    </div></div>
+    <section class="overview" aria-label="Ringkasan laporan">
+      <div class="overview-period"><span class="overview-label">Periode laporan</span><button class="period-button" id="btn-period-shortcut"><svg class="icon"><use href="#i-calendar"/></svg><strong id="stat-month-year">Memuat periode…</strong><svg class="icon icon-small"><use href="#i-chevron"/></svg></button><span class="overview-detail" id="stat-days-pattern">Memuat jadwal…</span></div>
+      <div class="overview-stat"><span class="overview-label">Jadwal WFA</span><strong id="stat-total-days">—</strong><span class="overview-detail">Hari kerja dalam periode ini</span></div>
+      <div class="overview-stat"><span class="overview-label">Dokumen laporan</span><strong id="stat-total-pages">—</strong><span class="overview-detail" id="stat-pages-note">Perkiraan · Legal landscape</span></div>
+      <div class="overview-person"><span class="overview-label">Pegawai pelaksana</span><strong id="stat-pegawai-name">Memuat profil…</strong><span class="overview-detail" id="stat-pegawai-role">Profil pegawai dan atasan</span></div>
+    </section>
+    <section class="period-library" aria-label="Laporan tersimpan">
+      <div class="period-open"><label for="saved-period">Laporan tersimpan</label><div><select id="saved-period" class="form-control"><option>Memuat periode…</option></select><button type="button" id="btn-open-period" class="btn btn-outline-secondary">Buka</button></div></div>
+      <details id="recovery-history"><summary>Riwayat pemulihan periode aktif</summary><div class="recovery-tools"><select id="recovery-snapshot" class="form-control" aria-label="Versi pemulihan"><option value="">Belum ada riwayat</option></select><button type="button" id="btn-restore-snapshot" class="btn btn-outline-secondary">Pulihkan versi</button></div></details>
+      <div id="disk-recovery-actions" class="load-error" role="alert" hidden><p id="disk-error-detail">Periksa berkas pemulihan sebelum melanjutkan.</p><button type="button" id="btn-download-recovery" class="btn btn-outline-secondary">Simpan salinan perubahan</button><button type="button" id="btn-retry-disk" class="btn btn-outline-secondary">Coba lagi / muat versi terbaru</button></div>
+    </section>
+    <div class="workspace">
+      <nav class="nav-tabs" role="tablist" aria-label="Menu laporan">
+        <button class="nav-link active" role="tab" id="tab-btn-schedule" aria-selected="true" aria-controls="tab-schedule"><svg class="icon"><use href="#i-list"/></svg> Kegiatan harian <span class="nav-badge" id="tab-badge-count">0</span></button>
+        <button class="nav-link" role="tab" id="tab-btn-generator" aria-selected="false" aria-controls="tab-generator" tabindex="-1"><svg class="icon"><use href="#i-calendar"/></svg> Pengaturan jadwal</button>
+        <button class="nav-link" role="tab" id="tab-btn-pegawai" aria-selected="false" aria-controls="tab-pegawai" tabindex="-1"><svg class="icon"><use href="#i-user"/></svg> Pegawai & atasan</button>
+      </nav>
+      <section id="tab-schedule" class="schedule-panel" role="tabpanel" aria-labelledby="tab-btn-schedule">
+        <div class="section-heading"><div><h2>Kegiatan harian</h2><p id="workspace-mode-help">Edit rencana, rincian, dan output langsung di tabel. Perubahan disimpan ke laptop ini.</p></div><div class="section-actions"><button class="btn btn-text" id="btn-manage-presets">Kelola preset</button><button class="btn btn-outline-secondary" id="btn-undo-clear" hidden><svg class="icon"><use href="#i-reset"/></svg> Pulihkan isian</button><details class="maintenance-menu"><summary class="btn btn-text">Tindakan lain</summary><div><button class="btn btn-outline-danger" id="btn-clear-items"><svg class="icon"><use href="#i-trash"/></svg> Kosongkan isian</button></div></details><button class="btn btn-outline-secondary" id="btn-add-day-shortcut"><svg class="icon"><use href="#i-plus"/></svg> Tambah hari</button></div></div>
+        <div class="load-error" id="load-error" role="alert" hidden><div><strong>Data belum berhasil dimuat.</strong><p>Pastikan server WFA berjalan, lalu coba lagi.</p></div><button class="btn btn-outline-secondary" id="btn-retry-load">Coba lagi</button></div>
+        <div class="toolbar"><div class="toolbar-filters"><label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input type="search" id="input-search" placeholder="Cari kegiatan atau tanggal…" aria-label="Cari kegiatan atau tanggal"></label><select id="select-filter-day" class="form-control filter-select" aria-label="Filter hari"><option value="ALL">Semua hari</option></select><button class="btn btn-text" id="btn-clear-filters" hidden>Hapus filter</button></div><div class="view-control"><span id="result-count" role="status">Memuat kegiatan…</span><div class="btn-group-toggle" role="group" aria-label="Tampilan kegiatan"><button class="btn-toggle active" id="btn-view-table" title="Tampilan tabel" aria-label="Tampilan tabel" aria-pressed="true"><svg class="icon"><use href="#i-list"/></svg></button><button class="btn-toggle" id="btn-view-cards" title="Tampilan kartu" aria-label="Tampilan kartu" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg></button></div></div></div>
+        <div class="table-responsive" id="wrapper-table-view" tabindex="0" role="region" aria-label="Daftar kegiatan harian, gulir mendatar bila diperlukan"><table class="data-table"><caption class="sr-only">Kegiatan harian WFA. Rencana hasil kerja, rincian, dan output dapat diedit langsung. Perubahan tersimpan otomatis.</caption><colgroup><col class="col-number"><col class="col-date"><col class="col-plan"><col class="col-detail"><col class="col-output"><col class="col-actions"></colgroup><thead><tr><th scope="col">No.</th><th scope="col">Hari & tanggal</th><th scope="col">Rencana hasil kerja</th><th scope="col">Rincian kerja harian</th><th scope="col">Output kinerja</th><th scope="col" class="text-right">Aksi</th></tr></thead><tbody id="tbody-schedule-items"><tr><td colspan="6" class="loading-cell"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span><span class="sr-only">Memuat kegiatan…</span></td></tr></tbody></table></div>
+        <div class="cards-list-wrapper" id="wrapper-card-view" style="display:none"></div>
+        <div class="schedule-footer"><span class="save-status" id="draft-status" role="status"><span class="status-dot"></span> Memuat draf…</span><span id="completeness-status"></span></div>
+        <div class="format-note"><svg class="icon"><use href="#i-info"/></svg><p><strong>Format dokumen resmi.</strong> Penilaian 1–5 disiapkan tanpa tanda centang untuk diisi atasan langsung.</p></div>
+      </section>
+      <section id="tab-generator" role="tabpanel" aria-labelledby="tab-btn-generator" class="form-panel" hidden>
+        <div class="section-heading"><div><h2>Atur periode & jadwal</h2><p>Pilih bulan dan hari WFA. Tanggal akan dihitung otomatis.</p></div></div>
+        <form id="form-schedule-settings"><div class="form-grid"><div class="form-group"><label for="gen-bulan">Bulan</label><select id="gen-bulan" class="form-control"><option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option><option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option><option value="9">September</option><option value="10" selected>Oktober</option><option value="11">November</option><option value="12">Desember</option></select></div><div class="form-group"><label for="gen-tahun">Tahun</label><input type="number" id="gen-tahun" class="form-control" value="2026" min="2024" max="2035" required></div></div>
+          <fieldset class="weekday-fieldset"><legend>Hari WFA setiap minggu</legend><div class="days-chips-wrapper"><label class="day-checkbox-label"><input type="checkbox" name="wfa-day" value="0"> Senin</label><label class="day-checkbox-label"><input type="checkbox" name="wfa-day" value="1" checked> Selasa</label><label class="day-checkbox-label"><input type="checkbox" name="wfa-day" value="2"> Rabu</label><label class="day-checkbox-label"><input type="checkbox" name="wfa-day" value="3"> Kamis</label><label class="day-checkbox-label"><input type="checkbox" name="wfa-day" value="4" checked> Jumat</label><label class="day-checkbox-label"><input type="checkbox" name="wfa-day" value="5"> Sabtu</label><label class="day-checkbox-label"><input type="checkbox" name="wfa-day" value="6"> Minggu</label></div></fieldset><p class="schedule-projection" id="schedule-projection" role="status"></p><p class="form-help">Menerapkan jadwal akan mengganti seluruh kegiatan periode aktif. Anda akan diminta konfirmasi terlebih dahulu.</p><div class="form-actions"><button type="submit" class="btn btn-primary" id="btn-trigger-generate"><svg class="icon"><use href="#i-calendar"/></svg> Terapkan jadwal</button><button type="button" class="btn btn-outline-secondary" id="btn-back-to-schedule">Kembali ke kegiatan</button></div>
+        </form><div class="reset-section"><div><strong>Susun ulang periode aktif</strong><p>Hitung ulang tanggal untuk bulan dan pilihan hari aktif. Rincian dan output dikosongkan.</p></div><button class="btn btn-outline-secondary" id="btn-reset-default"><svg class="icon"><use href="#i-reset"/></svg> Buat ulang jadwal</button></div>
+      </section>
+      <section id="tab-pegawai" role="tabpanel" aria-labelledby="tab-btn-pegawai" class="form-panel" hidden>
+        <div class="section-heading"><div><h2>Pegawai & atasan</h2><p>Identitas ini digunakan pada seluruh dokumen dan lembar penilaian.</p></div></div>
+        <form id="form-pegawai-settings"><fieldset><legend>Identitas pegawai</legend><div class="form-grid"><div class="form-group"><label for="peg-nama">Nama lengkap</label><input id="peg-nama" name="nama" class="form-control" autocomplete="name" required></div><div class="form-group"><label for="peg-status">Status kepegawaian</label><select id="peg-status" name="status_pegawai" class="form-control"><option value="PNS">ASN PNS (NIP)</option><option value="PPPK">ASN PPPK (NIPPPK)</option></select></div><div class="form-group"><label for="peg-nip" id="peg-nip-label">NIP</label><input id="peg-nip" name="nip" class="form-control" inputmode="numeric" required></div><div class="form-group"><label for="peg-jabatan">Jabatan</label><input id="peg-jabatan" name="jabatan" class="form-control" required></div><div class="form-group"><label for="peg-unit">Unit kerja</label><input id="peg-unit" name="unit_kerja" class="form-control" required></div></div></fieldset><fieldset><legend>Atasan & pengesahan</legend><div class="form-grid"><div class="form-group"><label for="peg-atasan">Nama atasan langsung</label><input id="peg-atasan" name="atasan_langsung" class="form-control" required></div><div class="form-group"><label for="peg-jabatan-atasan">Jabatan atasan langsung</label><input id="peg-jabatan-atasan" name="jabatan_atasan" class="form-control" required></div><div class="form-group"><label for="peg-kota">Kota penandatanganan</label><input id="peg-kota" name="kota_ttd" class="form-control" required></div><div class="form-group"><label for="peg-link">Tautan dokumentasi umum <span class="optional">(opsional)</span></label><input type="url" id="peg-link" name="link_dok" class="form-control" placeholder="https://drive.google.com/…"><span class="form-help">Dipakai untuk kegiatan tanpa tautan khusus.</span></div></div><div class="paraf-settings"><label for="peg-paraf-file">Gambar paraf atasan <span class="optional">(opsional)</span></label><p class="form-help">Diperbesar proporsional mengikuti ruang kolom tanda tangan, di antara jabatan dan nama atasan. Tinggi maksimal 1,5 inci; lebar menyesuaikan tanpa dipotong atau diregangkan.</p><input type="hidden" id="peg-paraf-id" name="paraf_id"><input type="file" id="peg-paraf-file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-describedby="paraf-file-help"><span id="paraf-file-help" class="form-help">JPG, PNG, atau WebP · Maksimal 10 MB. PNG transparan didukung; gambar dipaskan utuh tanpa dipotong.</span><div class="paraf-preview-row"><div id="paraf-preview" class="paraf-preview" hidden><img id="paraf-image" alt="Pratinjau paraf atasan"></div><span id="paraf-empty" class="form-help">Belum ada gambar paraf.</span><button type="button" id="btn-remove-paraf" class="btn btn-outline-danger btn-sm" hidden><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg> Hapus paraf</button></div><p id="paraf-upload-status" class="form-help" role="status">Gambar diterapkan ke laporan setelah Simpan profil.</p><p id="paraf-error" class="field-error" role="alert" hidden></p></div></fieldset><div class="form-actions"><button type="submit" class="btn btn-primary" id="btn-save-pegawai"><svg class="icon"><use href="#i-check"/></svg> Simpan profil</button><button type="button" class="btn btn-outline-secondary" onclick="switchTab('schedule')">Kembali ke kegiatan</button></div><p class="form-help" id="profile-status" role="status">Perubahan diterapkan setelah Anda menyimpan profil.</p></form>
+      </section>
+    </div>
+    <footer class="app-footer"><span>Laporan Kinerja WFA · Bawaslu Tojo Una-Una</span><span>Berkas kerja tersimpan di laptop ini · Cadangkan untuk arsip</span></footer>
+    </div>
+
+    <div id="module-lembur" hidden>
+      <div class="page-heading">
+        <div>
+          <h1>Dokumen lembur</h1>
+          <p>Susun Laporan Pelaksanaan Lembur, SPKL, dan Daftar Hadir Lembur dalam satu alur.</p>
+        </div>
+        <div class="page-actions">
+          <details class="export-menu" id="lembur-print-menu">
+            <summary class="btn btn-outline-secondary btn-icon" id="btn-lembur-print-menu" title="Cetak langsung dokumen lembur" aria-label="Cetak langsung dokumen lembur"><svg class="icon"><use href="#i-printer"/></svg></summary>
+            <div class="export-options">
+              <p>Pilih dokumen untuk dicetak</p>
+              <button type="button" id="btn-lembur-print-laporan"><svg class="icon"><use href="#i-file"/></svg><span><strong>Cetak Laporan Lembur</strong><small>A4 potret · laporan &amp; dokumentasi foto</small></span></button>
+              <button type="button" id="btn-lembur-print-spkl"><svg class="icon"><use href="#i-table"/></svg><span><strong>Cetak SPKL &amp; Daftar Hadir</strong><small>A4 lanskap · SPKL dan daftar hadir harian</small></span></button>
+            </div>
+          </details>
+          <details class="export-menu" id="lembur-preview-menu">
+            <summary class="btn btn-outline-secondary" id="btn-lembur-preview-menu"><svg class="icon"><use href="#i-eye"/></svg> Pratinjau <svg class="icon icon-small"><use href="#i-chevron"/></svg></summary>
+            <div class="export-options">
+              <p>Pilih dokumen untuk pratinjau cetak</p>
+              <button type="button" id="btn-lembur-preview-laporan"><svg class="icon"><use href="#i-file"/></svg><span><strong>Pratinjau Laporan Lembur</strong><small>A4 potret · laporan &amp; dokumentasi foto</small></span></button>
+              <button type="button" id="btn-lembur-preview-spkl"><svg class="icon"><use href="#i-table"/></svg><span><strong>Pratinjau SPKL &amp; Daftar Hadir</strong><small>A4 lanskap · SPKL dan daftar hadir harian</small></span></button>
+            </div>
+          </details>
+          <details class="export-menu" id="lembur-export-menu">
+            <summary class="btn btn-primary" id="btn-lembur-export-menu"><svg class="icon"><use href="#i-download"/></svg> Ekspor lembur <svg class="icon icon-small"><use href="#i-chevron"/></svg></summary>
+            <div class="export-options">
+              <p>Laporan Pelaksanaan Lembur</p>
+              <button type="button" id="btn-lembur-export-laporan-pdf"><svg class="icon"><use href="#i-file"/></svg><span><strong>Unduh Laporan (PDF)</strong><small>Lengkap dengan TTD &amp; foto dokumentasi</small></span></button>
+              <button type="button" id="btn-lembur-export-laporan-docx"><svg class="icon"><use href="#i-edit"/></svg><span><strong>Unduh Laporan (Word .docx)</strong><small>Dapat diedit di Microsoft Word</small></span></button>
+              <p>SPKL &amp; Daftar Hadir Lembur</p>
+              <button type="button" id="btn-lembur-export-spkl-xlsx"><svg class="icon"><use href="#i-table"/></svg><span><strong>Unduh SPKL &amp; Daftar Hadir (Excel)</strong><small>Format .xlsx per sheet siap olah</small></span></button>
+              <button type="button" id="btn-lembur-export-spkl-pdf"><svg class="icon"><use href="#i-file"/></svg><span><strong>Unduh SPKL &amp; Daftar Hadir (PDF)</strong><small>Siap cetak dengan blok pengesahan</small></span></button>
+              <button type="button" id="btn-lembur-export-spkl-docx"><svg class="icon"><use href="#i-edit"/></svg><span><strong>Unduh SPKL &amp; Daftar Hadir (.docx)</strong><small>Format Word lanskap A4</small></span></button>
+              <p>Paket Lengkap Periode Ini</p>
+              <button type="button" id="btn-lembur-export-zip"><svg class="icon"><use href="#i-folder"/></svg><span><strong>Unduh semua paket (ZIP)</strong><small>DOCX, PDF, dan Excel lengkap</small></span></button>
+              <button type="button" id="btn-lembur-save-local"><svg class="icon"><use href="#i-folder"/></svg><span><strong>Simpan ke folder komputer</strong><small>Simpan versi terverifikasi di folder ekspor</small></span></button>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <section class="overview" aria-label="Ringkasan dokumen lembur">
+        <div class="overview-period">
+          <span class="overview-label">Periode lembur</span>
+          <button type="button" class="period-button" id="btn-lembur-period-shortcut"><svg class="icon"><use href="#i-calendar"/></svg><strong id="lembur-stat-period">Memuat…</strong><svg class="icon icon-small"><use href="#i-chevron"/></svg></button>
+          <span class="overview-detail" id="lembur-stat-spkl-no">—</span>
+        </div>
+        <div class="overview-stat"><span class="overview-label">Daftar hadir</span><strong id="lembur-stat-hadir">0</strong><span class="overview-detail">Tanggal lembur tercatat</span></div>
+        <div class="overview-stat"><span class="overview-label">Laporan &amp; foto</span><strong id="lembur-stat-laporan">0</strong><span class="overview-detail" id="lembur-stat-photos">0 foto dokumentasi</span></div>
+        <div class="overview-person"><span class="overview-label">Pegawai &amp; pelaksana</span><strong id="lembur-stat-pegawai">—</strong><span class="overview-detail" id="lembur-stat-atasan">—</span></div>
+      </section>
+
+      <section id="lembur-metrics-panel" class="lembur-metrics-panel" aria-label="Rekap jam dan estimasi uang lembur ASN">
+        <div class="lembur-metrics-head">
+          <div class="btn-group-toggle" role="group" aria-label="Rentang perhitungan lembur">
+            <button type="button" class="btn-toggle lembur-scope-btn active" id="btn-lembur-scope-month" aria-pressed="true">Per Bulan</button>
+            <button type="button" class="btn-toggle lembur-scope-btn" id="btn-lembur-scope-year" aria-pressed="false">Per Tahun</button>
+          </div>
+          <div class="lembur-metrics-controls">
+            <select id="lembur-golongan-quick" class="form-control filter-select" aria-label="Golongan ASN (PNS &amp; PPPK)">
+              <option value="I">Gol. I (PNS I / PPPK I–IV)</option>
+              <option value="II">Gol. II (PNS II / PPPK V–VIII)</option>
+              <option value="III" selected>Gol. III (PNS III / PPPK IX–XII)</option>
+              <option value="IV">Gol. IV (PNS IV / PPPK XIII–XVII)</option>
+            </select>
+            <select id="lembur-calc-target-quick" class="form-control filter-select" aria-label="Cakupan pegawai lembur">
+              <option value="pelaksana">Pelaksana aktif</option>
+              <option value="semua">Semua pegawai</option>
+            </select>
+          </div>
+        </div>
+        <div class="lembur-metrics-grid">
+          <div class="lembur-metric-card" id="lembur-card-hours">
+            <div class="lembur-metric-top">
+              <span class="overview-label">Total jam lembur</span>
+              <span class="lembur-pill" id="lembur-hours-status-pill">Sesuai batas</span>
+            </div>
+            <strong id="lembur-metric-hours">0 jam</strong>
+            <span class="overview-detail" id="lembur-metric-hours-detail">Menghitung dari Daftar Hadir…</span>
+          </div>
+          <div class="lembur-metric-card" id="lembur-card-money">
+            <div class="lembur-metric-top">
+              <span class="overview-label">Estimasi total uang lembur</span>
+              <span class="lembur-pill" id="lembur-money-gol-pill">Gol. III</span>
+            </div>
+            <strong id="lembur-metric-money">Rp 0</strong>
+            <span class="overview-detail" id="lembur-metric-money-detail">Mengacu pada PMK SBM &amp; PMK 125/PMK.05/2009</span>
+          </div>
+        </div>
+        <details id="lembur-threshold-warning" class="lembur-warning-details" hidden>
+          <summary class="lembur-warning-summary">
+            <span class="lembur-warning-summary-text"><svg class="icon icon-small" aria-hidden="true"><use href="#i-info"/></svg> <span id="lembur-warning-summary-label">Catatan batas jam lembur ASN</span></span>
+            <span class="lembur-warning-toggle">Lihat rincian <svg class="icon icon-small" aria-hidden="true"><use href="#i-chevron"/></svg></span>
+          </summary>
+          <div class="lembur-warning-body">
+            <ul id="lembur-warning-list"></ul>
+            <div class="lembur-warning-actions">
+              <button type="button" class="btn btn-text btn-sm" id="btn-lembur-warning-rules">Sesuaikan batas di Pengaturan</button>
+            </div>
+          </div>
+        </details>
+      </section>
+
+      <section class="period-library" aria-label="Periode lembur">
+        <div class="period-open">
+          <label for="lembur-saved-period">Periode lembur aktif</label>
+          <select id="lembur-saved-period" class="form-control"><option value="">Memuat periode…</option></select>
+        </div>
+        <div class="lembur-period-actions">
+          <button type="button" id="btn-lembur-new-period" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-plus"/></svg> Buat periode baru</button>
+        </div>
+        <div id="lembur-disk-error" class="load-error" role="alert" hidden><p id="lembur-disk-error-detail"></p><button type="button" id="btn-lembur-reload" class="btn btn-outline-secondary">Muat versi terbaru</button></div>
+      </section>
+
+      <div class="workspace">
+        <nav class="nav-tabs" role="tablist" aria-label="Menu dokumen lembur">
+          <button type="button" class="nav-link active" role="tab" id="lembur-btn-laporan" aria-selected="true" aria-controls="lembur-tab-laporan"><svg class="icon"><use href="#i-file"/></svg> Laporan &amp; Dokumentasi <span class="nav-badge" id="lembur-badge-laporan">0</span></button>
+          <button type="button" class="nav-link" role="tab" id="lembur-btn-hadir" aria-selected="false" aria-controls="lembur-tab-hadir" tabindex="-1"><svg class="icon"><use href="#i-clock"/></svg> Daftar Hadir Lembur <span class="nav-badge" id="lembur-badge-hadir">0</span></button>
+          <button type="button" class="nav-link" role="tab" id="lembur-btn-spkl" aria-selected="false" aria-controls="lembur-tab-spkl" tabindex="-1"><svg class="icon"><use href="#i-table"/></svg> SPKL <span class="nav-badge" id="lembur-badge-spkl">0</span></button>
+          <button type="button" class="nav-link" role="tab" id="lembur-btn-settings" aria-selected="false" aria-controls="lembur-tab-settings" tabindex="-1"><svg class="icon"><use href="#i-user"/></svg> Instansi &amp; Pengesahan</button>
+        </nav>
+
+        <!-- TAB 1: LAPORAN PELAKSANAAN LEMBUR & DOKUMENTASI FOTO -->
+        <section id="lembur-tab-laporan" class="schedule-panel" role="tabpanel" aria-labelledby="lembur-btn-laporan">
+          <div class="section-heading">
+            <div><h2>Laporan Pelaksanaan Lembur</h2><p id="lembur-lap-mode-help">Edit maksud dan proses langsung di tabel. Klik Edit untuk tanggal &amp; penutup, atau ikon gambar untuk foto dokumentasi.</p></div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-text" id="btn-lembur-sync-from-hadir"><svg class="icon"><use href="#i-reset"/></svg> Sinkronkan dari Daftar Hadir</button>
+              <button type="button" class="btn btn-outline-secondary" id="btn-lembur-add-laporan"><svg class="icon"><use href="#i-plus"/></svg> Tambah laporan</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input type="search" id="lembur-laporan-search" placeholder="Cari laporan atau tanggal…" aria-label="Cari laporan atau tanggal"></label>
+              <button type="button" class="btn btn-text" id="btn-lembur-laporan-clear-search" hidden>Hapus filter</button>
+            </div>
+            <div class="view-control">
+              <span id="lembur-laporan-count" role="status">Memuat laporan…</span>
+              <div class="btn-group-toggle" role="group" aria-label="Tampilan laporan lembur">
+                <button type="button" class="btn-toggle active" id="btn-lembur-lap-table" title="Tampilan tabel" aria-label="Tampilan tabel" aria-pressed="true"><svg class="icon"><use href="#i-list"/></svg></button>
+                <button type="button" class="btn-toggle" id="btn-lembur-lap-cards" title="Tampilan kartu" aria-label="Tampilan kartu" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive" id="lembur-laporan-table-wrap" tabindex="0" role="region" aria-label="Daftar laporan pelaksanaan lembur, gulir mendatar bila diperlukan">
+            <table class="data-table lembur-laporan-table">
+              <caption class="sr-only">Laporan Pelaksanaan Lembur. Maksud dan proses kegiatan dapat diedit langsung di tabel.</caption>
+              <colgroup><col class="lcol-no"><col class="lcol-date"><col class="lcol-maksud"><col class="lcol-proses"><col class="lcol-actions"></colgroup>
+              <thead><tr><th scope="col">No.</th><th scope="col">Tanggal &amp; pelaksana</th><th scope="col">Maksud &amp; tujuan</th><th scope="col">Proses kegiatan</th><th scope="col" class="text-right">Aksi</th></tr></thead>
+              <tbody id="lembur-laporan-tbody"></tbody>
+            </table>
+          </div>
+          <div class="cards-list-wrapper" id="lembur-laporan-cards" style="display:none"></div>
+          <div class="schedule-footer"><span class="save-status" id="lembur-draft-status" role="status"><span class="status-dot"></span> Memuat data lembur…</span><span id="lembur-completeness-status"></span></div>
+          <div class="format-note"><svg class="icon"><use href="#i-info"/></svg><p><strong>Format A4 Potret.</strong> Halaman 1 memuat uraian laporan dan tanda tangan pelaksana; halaman 2 menampilkan <code>DOKUMENTASI</code> foto yang diunggah.</p></div>
+        </section>
+
+        <!-- TAB 2: DAFTAR HADIR LEMBUR -->
+        <section id="lembur-tab-hadir" class="schedule-panel" role="tabpanel" aria-labelledby="lembur-btn-hadir" hidden>
+          <div class="section-heading">
+            <div><h2>Daftar Hadir Lembur</h2><p id="lembur-hadir-mode-help">Edit nama, jam mulai–selesai, dan uraian langsung di tabel. Setiap tanggal dicetak pada lembar terpisah.</p></div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-text" id="btn-lembur-hadir-fill-all"><svg class="icon"><use href="#i-user"/></svg> Isi pegawai SPKL ke tanggal kosong</button>
+              <button type="button" class="btn btn-outline-secondary" id="btn-lembur-add-hadir"><svg class="icon"><use href="#i-plus"/></svg> Tambah tanggal lembur</button>
+            </div>
+          </div>
+          <div class="toolbar">
+            <div class="toolbar-filters">
+              <label class="search-field"><svg class="icon"><use href="#i-search"/></svg><input type="search" id="lembur-hadir-search" placeholder="Cari pegawai, tanggal, atau uraian…" aria-label="Cari daftar hadir"></label>
+              <select id="lembur-hadir-date-filter" class="form-control filter-select" aria-label="Filter tanggal lembur"><option value="ALL">Semua tanggal</option></select>
+              <button type="button" class="btn btn-text" id="btn-lembur-hadir-clear-filter" hidden>Hapus filter</button>
+            </div>
+            <div class="view-control">
+              <span id="lembur-hadir-count" role="status">Memuat daftar hadir…</span>
+              <div class="btn-group-toggle" role="group" aria-label="Tampilan daftar hadir">
+                <button type="button" class="btn-toggle active" id="btn-lembur-hadir-table" title="Tampilan tabel" aria-label="Tampilan tabel" aria-pressed="true"><svg class="icon"><use href="#i-list"/></svg></button>
+                <button type="button" class="btn-toggle" id="btn-lembur-hadir-cards" title="Tampilan kartu" aria-label="Tampilan kartu" aria-pressed="false"><svg class="icon"><use href="#i-grid"/></svg></button>
+              </div>
+            </div>
+          </div>
+          <div class="table-responsive" id="lembur-hadir-table-wrap" tabindex="0" role="region" aria-label="Tabel daftar hadir lembur, gulir mendatar bila diperlukan">
+            <table class="data-table lembur-hadir-table">
+              <caption class="sr-only">Daftar Hadir Lembur harian. Nama, NIP, jam mulai, jam selesai, dan uraian dapat diedit langsung.</caption>
+              <colgroup><col class="dhcol-no"><col class="dhcol-date"><col class="dhcol-emp"><col class="dhcol-time"><col class="dhcol-uraian"><col class="dhcol-actions"></colgroup>
+              <thead><tr><th scope="col">No.</th><th scope="col">Tanggal</th><th scope="col">Pegawai (NIP/NIPPPK)</th><th scope="col">Mulai – Selesai</th><th scope="col">Uraian kegiatan</th><th scope="col" class="text-right">Aksi</th></tr></thead>
+              <tbody id="lembur-hadir-tbody"></tbody>
+            </table>
+          </div>
+          <div class="cards-list-wrapper" id="lembur-hadir-cards" style="display:none"></div>
+          <datalist id="lembur-spkl-datalist"></datalist>
+          <div class="schedule-footer"><span id="lembur-footer-summary"></span><span>Klik ikon + pada baris tanggal untuk menambah pegawai di hari yang sama</span></div>
+          <div class="format-note"><svg class="icon"><use href="#i-info"/></svg><p><strong>Format A4 Lanskap.</strong> Kolom tanda tangan disiapkan bernomor selang-seling; diekspor sekaligus ke Excel (<code>.xlsx</code>), PDF, dan Word.</p></div>
+        </section>
+
+        <!-- TAB 3: SPKL -->
+        <section id="lembur-tab-spkl" class="schedule-panel" role="tabpanel" aria-labelledby="lembur-btn-spkl" hidden>
+          <div class="section-heading">
+            <div><h2>Surat Perintah Kerja Lembur (SPKL)</h2><p>Atur detail surat bulanan dan pegawai yang diperintahkan lembur.</p></div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-text" id="btn-lembur-auto-range"><svg class="icon"><use href="#i-calendar"/></svg> Hitung rentang tanggal otomatis</button>
+              <button type="button" class="btn btn-outline-secondary" id="btn-lembur-add-emp"><svg class="icon"><use href="#i-plus"/></svg> Tambah pegawai</button>
+            </div>
+          </div>
+
+          <div class="lembur-spkl-meta">
+            <div class="lembur-subsection-head">
+              <h3>Detail Surat</h3>
+              <span>Nomor dan tanggal penetapan untuk bulan aktif.</span>
+            </div>
+            <div class="form-grid">
+              <div class="form-group"><label for="lembur-nomor-spkl">Nomor SPKL</label><input id="lembur-nomor-spkl" class="form-control" placeholder="001/SPKL/KU.00.03/ST-12/11/2026"></div>
+              <div class="form-group"><label for="lembur-tanggal-penetapan">Tanggal penetapan SPKL</label><input type="date" id="lembur-tanggal-penetapan" class="form-control"></div>
+            </div>
+          </div>
+
+          <div class="lembur-subsection-head">
+            <h3>Pegawai yang Diperintahkan</h3>
+            <span>Nama, status PNS/PPPK, NIP/NIPPPK, rentang penugasan, dan uraian SPKL dapat diedit langsung.</span>
+          </div>
+          <div class="table-responsive" tabindex="0" role="region" aria-label="Daftar pegawai SPKL">
+            <table class="data-table lembur-spkl-table">
+              <caption class="sr-only">Daftar pegawai SPKL. Nama, NIP/NIPPPK, tanggal penugasan, dan uraian SPKL dapat diedit langsung.</caption>
+              <colgroup><col class="scol-no"><col class="scol-emp"><col class="scol-range"><col class="scol-uraian"><col class="scol-actions"></colgroup>
+              <thead>
+                <tr><th scope="col">No.</th><th scope="col">Nama &amp; NIP/NIPPPK</th><th scope="col">Tanggal penugasan</th><th scope="col">Uraian kegiatan SPKL</th><th scope="col" class="text-right">Aksi</th></tr>
+              </thead>
+              <tbody id="lembur-spkl-tbody"></tbody>
+            </table>
+          </div>
+          <div class="schedule-footer"><span id="lembur-spkl-footer-summary"></span><span>Rentang tanggal penugasan dapat dihitung otomatis dari Daftar Hadir Lembur</span></div>
+          <div class="format-note"><svg class="icon"><use href="#i-info"/></svg><p><strong>Format A4 Lanskap.</strong> SPKL disusun bersama Daftar Hadir Lembur dalam berkas Excel (<code>.xlsx</code>), PDF, dan Word.</p></div>
+        </section>
+
+        <!-- TAB 4: INSTANSI & PENGESAHAN -->
+        <section id="lembur-tab-settings" class="form-panel" role="tabpanel" aria-labelledby="lembur-btn-settings" hidden>
+          <div class="section-heading">
+            <div><h2>Instansi &amp; Pengesahan</h2><p>Pengaturan identitas instansi, pejabat pengesah, dan pelaksana bawaan. Setiap perubahan tersimpan otomatis.</p></div>
+            <div class="section-actions">
+              <button type="button" class="btn btn-outline-secondary" id="btn-lembur-import-wfa"><svg class="icon"><use href="#i-user"/></svg> Impor profil dari WFA</button>
+            </div>
+          </div>
+          <form id="form-lembur-settings" class="lembur-settings-form">
+            <fieldset class="lembur-settings-section">
+              <legend class="sr-only">Identitas Instansi &amp; Wilayah</legend>
+              <div class="lembur-section-header">
+                <h3>Identitas Instansi &amp; Wilayah</h3>
+                <p>Dipakai pada kop Laporan Pelaksanaan Lembur, kop SPKL, dan lembar Daftar Hadir.</p>
+              </div>
+              <div class="form-grid">
+                <div class="form-group"><label for="lembur-instansi-header">Judul instansi (Laporan Lembur)</label><input id="lembur-instansi-header" class="form-control" placeholder="BAWASLU KABUPATEN TOJO UNA-UNA"></div>
+                <div class="form-group"><label for="lembur-instansi-lengkap">Nama instansi lengkap (SPKL)</label><input id="lembur-instansi-lengkap" class="form-control" placeholder="Badan Pengawas Pemilihan Umum Kabupaten Tojo Una-Una"></div>
+                <div class="form-group"><label for="lembur-satuan-kerja">Satuan kerja (Daftar Hadir)</label><input id="lembur-satuan-kerja" class="form-control" placeholder="Bawaslu Provinsi Sulawesi Tengah"></div>
+                <div class="form-group"><label for="lembur-kota-ttd">Kota penetapan</label><input id="lembur-kota-ttd" class="form-control" placeholder="Ampana"></div>
+              </div>
+              <div class="paraf-settings lembur-sig-block">
+                <label>Logo header (Laporan Lembur)</label>
+                <label class="lembur-check-label lembur-inline-check" for="lembur-show-header-logo">
+                  <input type="checkbox" id="lembur-show-header-logo" checked>
+                  <span>Tampilkan logo header pada dokumen Laporan Lembur</span>
+                </label>
+                <div id="lembur-logo-controls" class="lembur-logo-controls">
+                  <div class="paraf-preview-row">
+                    <div id="lembur-header-logo-preview" class="paraf-preview lembur-logo-preview"><img id="lembur-header-logo-img" src="/lembur-header-logo-default.png" alt="Pratinjau logo header Laporan Lembur"></div>
+                    <span id="lembur-header-logo-status" class="form-help">Menggunakan logo bawaan Bawaslu.</span>
+                    <button type="button" id="btn-lembur-reset-logo" class="btn btn-outline-secondary btn-sm" hidden><svg class="icon icon-small"><use href="#i-reset"/></svg> Kembalikan logo bawaan</button>
+                  </div>
+                  <input type="file" id="lembur-header-logo-file" class="form-control" accept="image/jpeg,image/png,image/webp" aria-label="Unggah logo header kustom">
+                  <span class="form-help">Unggah logo kustom (JPG, PNG, atau WebP · Maks. 10 MB). Rasio asli dipertahankan tanpa dipotong.</span>
+                  <div class="form-grid">
+                    <div class="form-group">
+                      <label for="lembur-logo-align">Posisi logo</label>
+                      <select id="lembur-logo-align" class="form-control">
+                        <option value="left">Kiri</option>
+                        <option value="center">Tengah</option>
+                        <option value="right">Kanan</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label for="lembur-logo-size">Ukuran tinggi logo</label>
+                      <select id="lembur-logo-size" class="form-control">
+                        <option value="small">Kecil (1,5 cm)</option>
+                        <option value="medium" selected>Sedang (2,0 cm)</option>
+                        <option value="large">Besar (2,5 cm)</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="lembur-settings-section">
+              <legend class="sr-only">Pejabat Pengesah (SPKL &amp; Daftar Hadir)</legend>
+              <div class="lembur-section-header">
+                <h3>Pejabat Pengesah (SPKL &amp; Daftar Hadir)</h3>
+                <p>Ditampilkan pada blok tanda tangan Koordinator Sekretariat di lembar SPKL dan Daftar Hadir.</p>
+              </div>
+              <div class="form-grid">
+                <div class="form-group"><label for="lembur-unit1">Unit tanda tangan (Baris 1)</label><input id="lembur-unit1" class="form-control"></div>
+                <div class="form-group"><label for="lembur-unit2">Unit tanda tangan (Baris 2)</label><input id="lembur-unit2" class="form-control"></div>
+                <div class="form-group"><label for="lembur-jabatan-atasan">Jabatan pejabat pengesah</label><input id="lembur-jabatan-atasan" class="form-control"></div>
+                <div class="form-group"><label for="lembur-nama-atasan">Nama pejabat pengesah</label><input id="lembur-nama-atasan" class="form-control"></div>
+                <div class="form-group"><label for="lembur-status-atasan">Status pejabat pengesah</label><select id="lembur-status-atasan" class="form-control"><option value="PNS">ASN PNS (NIP)</option><option value="PPPK">ASN PPPK (NIPPPK)</option></select></div>
+                <div class="form-group"><label for="lembur-nip-atasan">NIP / NIPPPK pejabat pengesah</label><input id="lembur-nip-atasan" class="form-control"></div>
+              </div>
+              <div class="paraf-settings lembur-sig-block">
+                <label for="lembur-paraf-atasan-file">Gambar paraf/TTD Koordinator Sekretariat <span class="optional">(opsional)</span></label>
+                <input type="file" id="lembur-paraf-atasan-file" class="form-control" accept="image/jpeg,image/png,image/webp">
+                <div class="paraf-preview-row">
+                  <div id="lembur-paraf-atasan-preview" class="paraf-preview" hidden><img id="lembur-paraf-atasan-img" alt="Pratinjau paraf koordinator"></div>
+                  <span id="lembur-paraf-atasan-empty" class="form-help">Belum ada gambar paraf koordinator.</span>
+                  <button type="button" id="btn-lembur-remove-paraf" class="btn btn-outline-danger btn-sm" hidden><svg class="icon icon-small"><use href="#i-trash"/></svg> Hapus</button>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset class="lembur-settings-section">
+              <legend class="sr-only">Pelaksana Bawaan (Laporan Lembur)</legend>
+              <div class="lembur-section-header">
+                <h3>Pelaksana Bawaan (Laporan Lembur)</h3>
+                <p>Nama dan tanda tangan bawaan yang otomatis dipakai saat membuat Laporan Pelaksanaan Lembur baru.</p>
+              </div>
+              <div class="form-grid">
+                <div class="form-group"><label for="lembur-nama-pelaksana">Nama pelaksana bawaan (Laporan)</label><input id="lembur-nama-pelaksana" class="form-control"></div>
+              </div>
+              <div class="paraf-settings lembur-sig-block">
+                <label for="lembur-ttd-pelaksana-file">Gambar TTD Pelaksana bawaan <span class="optional">(opsional)</span></label>
+                <input type="file" id="lembur-ttd-pelaksana-file" class="form-control" accept="image/jpeg,image/png,image/webp">
+                <div class="paraf-preview-row">
+                  <div id="lembur-ttd-pelaksana-preview" class="paraf-preview" hidden><img id="lembur-ttd-pelaksana-img" alt="Pratinjau TTD pelaksana"></div>
+                  <span id="lembur-ttd-pelaksana-empty" class="form-help">Belum ada gambar TTD pelaksana.</span>
+                  <button type="button" id="btn-lembur-remove-ttd" class="btn btn-outline-danger btn-sm" hidden><svg class="icon icon-small"><use href="#i-trash"/></svg> Hapus</button>
+                </div>
+              </div>
+            </fieldset>
+          </form>
+        </section>
+      </div>
+      <footer class="app-footer"><span>Dokumen Lembur · Bawaslu Tojo Una-Una</span><span>Berkas tersimpan lokal di laptop ini</span></footer>
+    </div>
+
+    <div id="module-settings" hidden>
+      <div class="page-heading">
+        <div>
+          <h1>Pengaturan</h1>
+          <p>Kelola skala tampilan, progres pindah komputer, aturan lembur ASN, dan pemeliharaan data dalam satu tempat.</p>
+        </div>
+      </div>
+
+      <div class="settings-stack">
+        <section class="settings-card" aria-labelledby="settings-display-title">
+          <div class="settings-row">
+            <div>
+              <h2 id="settings-display-title">Skala tampilan aplikasi</h2>
+              <p>Perbesar atau perkecil seluruh antarmuka (80%–130%). Pilihan tersimpan otomatis di browser ini.</p>
+            </div>
+            <div class="zoom-controls" role="group" aria-label="Skala tampilan aplikasi">
+              <button type="button" class="zoom-btn" id="btn-zoom-out" aria-label="Perkecil tampilan" title="Perkecil tampilan">−</button>
+              <button type="button" class="zoom-value" id="btn-zoom-reset" aria-label="Reset skala tampilan ke 100%" title="Klik untuk reset ke 100%">100%</button>
+              <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Perbesar tampilan" title="Perbesar tampilan">+</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card" aria-labelledby="settings-update-title">
+          <div class="settings-row">
+            <div>
+              <h2 id="settings-update-title">Pembaruan aplikasi</h2>
+              <p id="settings-version-summary">Versi terpasang v1.0.0 · Periksa rilis terbaru atau pasang paket pembaruan ZIP secara aman.</p>
+            </div>
+            <div class="settings-actions">
+              <button type="button" id="btn-settings-open-update" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-refresh"/></svg> Buka pembaruan</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card" aria-labelledby="settings-transfer-title">
+          <div class="settings-card-head">
+            <h2 id="settings-transfer-title">Progres &amp; pindah komputer</h2>
+            <p>Unduh satu berkas <code>.zip</code> berisi seluruh periode Laporan WFA, Dokumen Lembur, foto, TTD/paraf, logo header, preset, dan aturan tarif ASN agar bisa langsung diimpor di komputer lain.</p>
+          </div>
+          <div class="settings-actions">
+            <button type="button" id="btn-backup-project" class="btn btn-primary"><svg class="icon"><use href="#i-download"/></svg> Simpan progres (.zip)</button>
+            <button type="button" id="btn-import-project" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-folder"/></svg> Impor progres (.zip / .json)</button>
+            <input id="project-backup-file" type="file" accept=".zip,.json" hidden>
+          </div>
+          <p id="renderer-status" class="form-help settings-status-note">Memeriksa kebutuhan ekspor…</p>
+        </section>
+
+        <section class="settings-card" id="settings-lembur-rules" aria-labelledby="lembur-rules-title">
+          <div class="settings-card-head">
+            <h2 id="lembur-rules-title">Batas jam &amp; tarif lembur ASN (PNS &amp; PPPK)</h2>
+            <p>Default mengacu pada PMK SBM (TA 2025/2026) dan PMK 125/PMK.05/2009. Tarif PPPK mengikuti penyetaraan golongan PNS I–IV dan dapat disesuaikan bila regulasi berubah.</p>
+          </div>
+          <form id="form-lembur-rules">
+            <fieldset class="lembur-rules-group">
+              <legend>Batas Jam Lembur (Threshold Peringatan)</legend>
+              <div class="form-grid lembur-rules-grid">
+                <div class="form-group"><label for="rule-max-workday">Maks. jam per hari kerja</label><input type="number" step="0.5" min="0.5" max="24" class="form-control" id="rule-max-workday" required></div>
+                <div class="form-group"><label for="rule-max-holiday">Maks. jam hari libur / akhir pekan</label><input type="number" step="0.5" min="0.5" max="24" class="form-control" id="rule-max-holiday" required></div>
+                <div class="form-group"><label for="rule-max-week">Maks. jam per minggu</label><input type="number" step="0.5" min="1" max="168" class="form-control" id="rule-max-week" required></div>
+                <div class="form-group"><label for="rule-max-month">Maks. jam per bulan</label><input type="number" step="0.5" min="1" max="744" class="form-control" id="rule-max-month" required></div>
+                <div class="form-group"><label for="rule-max-year">Maks. jam per tahun</label><input type="number" step="1" min="1" max="8784" class="form-control" id="rule-max-year" required></div>
+              </div>
+            </fieldset>
+
+            <fieldset class="lembur-rules-group">
+              <legend>Ketentuan Hitung &amp; Pengali</legend>
+              <div class="form-grid lembur-rules-grid">
+                <div class="form-group"><label for="rule-holiday-mult">Pengali tarif hari libur / akhir pekan</label><input type="number" step="0.1" min="1" max="5" class="form-control" id="rule-holiday-mult" required></div>
+                <div class="form-group"><label for="rule-min-ot">Minimal jam dihitung lembur</label><input type="number" step="0.5" min="0" max="24" class="form-control" id="rule-min-ot" required></div>
+                <div class="form-group"><label for="rule-min-meal">Minimal jam dapat uang makan</label><input type="number" step="0.5" min="0" max="24" class="form-control" id="rule-min-meal" required></div>
+                <div class="form-group"><label for="rule-min-double-meal">Minimal jam 2x uang makan (0 = nonaktif)</label><input type="number" step="0.5" min="0" max="24" class="form-control" id="rule-min-double-meal" required></div>
+              </div>
+              <label class="lembur-check-label lembur-inline-check" for="rule-apply-pph">
+                <input type="checkbox" id="rule-apply-pph" checked>
+                <span>Potong PPh Pasal 21 sesuai golongan pada estimasi</span>
+              </label>
+            </fieldset>
+
+            <fieldset class="lembur-rules-group">
+              <legend>Tarif Uang Lembur, Uang Makan &amp; PPh 21 per Golongan</legend>
+              <div class="table-responsive">
+                <table class="lembur-rules-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Golongan</th>
+                      <th scope="col">Uang Lembur / Jam (Rp)</th>
+                      <th scope="col">Uang Makan / Hari (Rp)</th>
+                      <th scope="col">PPh 21 (%)</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><strong>Golongan I</strong><small class="gol-equiv">PNS I · PPPK Gol. I–IV</small></td>
+                      <td><input type="number" min="0" step="500" class="form-control" id="rule-rate-I" aria-label="Tarif per jam Golongan I" required></td>
+                      <td><input type="number" min="0" step="500" class="form-control" id="rule-meal-I" aria-label="Uang makan Golongan I" required></td>
+                      <td><input type="number" min="0" max="50" step="0.5" class="form-control" id="rule-pph-I" aria-label="Persen PPh Golongan I" required></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Golongan II</strong><small class="gol-equiv">PNS II · PPPK Gol. V–VIII</small></td>
+                      <td><input type="number" min="0" step="500" class="form-control" id="rule-rate-II" aria-label="Tarif per jam Golongan II" required></td>
+                      <td><input type="number" min="0" step="500" class="form-control" id="rule-meal-II" aria-label="Uang makan Golongan II" required></td>
+                      <td><input type="number" min="0" max="50" step="0.5" class="form-control" id="rule-pph-II" aria-label="Persen PPh Golongan II" required></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Golongan III</strong><small class="gol-equiv">PNS III · PPPK Gol. IX–XII</small></td>
+                      <td><input type="number" min="0" step="500" class="form-control" id="rule-rate-III" aria-label="Tarif per jam Golongan III" required></td>
+                      <td><input type="number" min="0" step="500" class="form-control" id="rule-meal-III" aria-label="Uang makan Golongan III" required></td>
+                      <td><input type="number" min="0" max="50" step="0.5" class="form-control" id="rule-pph-III" aria-label="Persen PPh Golongan III" required></td>
+                    </tr>
+                    <tr>
+                      <td><strong>Golongan IV</strong><small class="gol-equiv">PNS IV · PPPK Gol. XIII–XVII</small></td>
+                      <td><input type="number" min="0" step="500" class="form-control" id="rule-rate-IV" aria-label="Tarif per jam Golongan IV" required></td>
+                      <td><input type="number" min="0" step="500" class="form-control" id="rule-meal-IV" aria-label="Uang makan Golongan IV" required></td>
+                      <td><input type="number" min="0" max="50" step="0.5" class="form-control" id="rule-pph-IV" aria-label="Persen PPh Golongan IV" required></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </fieldset>
+
+            <p id="lembur-rules-error" class="field-error" role="alert" hidden></p>
+            <div class="settings-card-footer">
+              <button type="button" class="btn btn-text" id="btn-lembur-rules-reset"><svg class="icon icon-small"><use href="#i-reset"/></svg> Kembalikan standar ASN</button>
+              <button type="submit" class="btn btn-primary" id="btn-save-lembur-rules"><svg class="icon"><use href="#i-check"/></svg> Simpan aturan</button>
+            </div>
+          </form>
+        </section>
+
+        <section class="settings-card settings-danger-card" aria-labelledby="settings-reset-title">
+          <div class="settings-row">
+            <div>
+              <h2 id="settings-reset-title">Reset seluruh isi dokumen</h2>
+              <p>Hapus seluruh periode Laporan WFA, Dokumen Lembur, atau keduanya. Cadangan keamanan otomatis dibuat di folder <code>data/backups/</code> sebelum penghapusan.</p>
+            </div>
+            <button type="button" id="btn-open-reset-data" class="btn btn-outline-danger"><svg class="icon"><use href="#i-trash"/></svg> Reset data dokumen</button>
+          </div>
+        </section>
+      </div>
+
+      <footer class="app-footer"><span>Pengaturan Aplikasi · Bawaslu Tojo Una-Una</span><span>Seluruh berkas dan cadangan tersimpan lokal</span></footer>
+    </div>
+  </main>
+  <dialog id="modal-edit-dialog" class="modal-backdrop" aria-labelledby="modal-edit-title"><form class="modal-dialog editor-dialog" id="form-edit-item"><header class="modal-header"><div><h2 id="modal-edit-title">Edit kegiatan</h2><p id="edit-date-caption"></p></div><button type="button" class="btn btn-icon" aria-label="Tutup editor" onclick="closeEditor()"><svg class="icon"><use href="#i-close"/></svg></button></header><div class="modal-body editor-body"><div class="form-grid"><div class="form-group"><label for="edit-date">Tanggal kegiatan</label><input type="date" class="form-control" id="edit-date" required></div><div class="form-group"><label for="edit-preset">Isi dari preset <span class="optional">(opsional)</span></label><select class="form-control" id="edit-preset"><option value="">Pilih preset kegiatan</option></select></div></div><div class="form-group"><label for="edit-rencana">Rencana hasil kerja</label><select id="edit-rencana-preset" class="form-control" data-rencana-preset aria-label="Preset rencana hasil kerja pada editor"></select><textarea id="edit-rencana" class="form-control" rows="2" required></textarea></div><div class="form-group"><label for="edit-rincian">Rincian kerja harian</label><textarea id="edit-rincian" class="form-control" rows="3" required></textarea></div><div class="form-group"><label for="edit-output">Output kinerja</label><textarea id="edit-output" class="form-control" rows="3" required></textarea></div><div class="form-group"><label for="edit-link">Tautan dokumentasi <span class="optional">(opsional)</span></label><input type="url" id="edit-link" class="form-control" placeholder="https://drive.google.com/…"><span class="form-help">Kosongkan untuk menggunakan tautan dokumentasi pada profil.</span></div><div class="editor-tools"><button type="button" class="btn btn-text" id="btn-copy-editor"><svg class="icon"><use href="#i-copy"/></svg> Salin kegiatan sebelumnya</button><button type="button" class="btn btn-text" id="btn-save-editor-preset">Simpan sebagai preset</button></div><p class="field-error" id="editor-error" role="alert" hidden></p></div><footer class="modal-footer"><button type="button" class="btn btn-outline-danger" id="btn-delete-editor"><svg class="icon"><use href="#i-trash"/></svg> Hapus hari</button><div><button type="button" class="btn btn-outline-secondary" onclick="closeEditor()">Batal</button><button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-check"/></svg> Simpan kegiatan</button></div></footer></form></dialog>
+  <dialog id="modal-preview-dialog" class="modal-backdrop preview-backdrop" aria-labelledby="modal-preview-title"><div class="modal-dialog preview-dialog"><header class="modal-header"><div><h2 id="modal-preview-title">Pratinjau laporan</h2><p id="preview-caption">Legal landscape · 2 halaman per kegiatan</p></div><div class="modal-header-actions"><label class="sr-only" for="preview-zoom">Ukuran pratinjau</label><select id="preview-zoom" class="form-control preview-zoom"><option value="fit">Sesuaikan layar</option><option value="actual">Ukuran asli</option></select><label class="sr-only" for="preview-print-rotate">Orientasi cetak</label><select id="preview-print-rotate" class="form-control preview-zoom" aria-label="Orientasi cetak"><option value="normal">Cetak: Normal (Asli)</option><option value="rotate">Cetak: Putar 90°</option></select><button type="button" id="btn-open-pdf" class="btn btn-outline-secondary" onclick="openPreviewPDF()" disabled>Buka PDF</button><button type="button" id="btn-print-report" class="btn btn-primary" onclick="printReport()" disabled><svg class="icon"><use href="#i-printer"/></svg> Cetak sekarang</button><button type="button" class="btn btn-icon" id="btn-close-modal" aria-label="Tutup pratinjau"><svg class="icon"><use href="#i-close"/></svg></button></div></header><div class="modal-body preview-body" id="modal-sheets-body"></div></div></dialog>
+  <dialog id="modal-preset-dialog" class="modal-backdrop" aria-labelledby="modal-preset-title">
+    <div class="modal-dialog preset-dialog">
+      <header class="modal-header"><div><h2 id="modal-preset-title">Kelola preset</h2><p>Siapkan teks rencana dan kegiatan untuk dipakai berulang.</p></div><button type="button" class="btn btn-icon" id="btn-close-preset-modal" aria-label="Tutup preset"><svg class="icon"><use href="#i-close"/></svg></button></header>
+      <div class="modal-body editor-body">
+        <div class="form-group preset-kind-control"><label for="select-preset-kind">Jenis preset</label><select id="select-preset-kind" class="form-control"><option value="rencana">Rencana hasil kerja</option><option value="kegiatan">Rincian & output kegiatan</option><option value="autofill">Autofill & saran</option></select></div>
+        <section id="preset-rencana-section">
+          <h3 id="rencana-form-title">Tambah preset rencana</h3>
+          <form id="form-rencana-preset">
+            <div class="form-group"><label for="input-rencana-label">Nama preset</label><input id="input-rencana-label" class="form-control" placeholder="Contoh: Pengawasan data pemilih" required></div>
+            <div class="form-group"><label for="input-rencana-text">Teks rencana hasil kerja</label><textarea id="input-rencana-text" class="form-control" rows="4" placeholder="Tulis rencana hasil kerja yang akan digunakan…" required></textarea></div>
+            <p class="form-help">Memilih preset mengisi kolom rencana saja. Teks pada kegiatan tetap bisa disesuaikan.</p>
+            <p id="rencana-preset-error" class="field-error" role="alert" hidden></p>
+            <div class="form-actions"><button type="submit" class="btn btn-primary" id="btn-save-rencana-preset">Simpan preset</button><button type="button" class="btn btn-outline-secondary" id="btn-cancel-rencana-edit" hidden>Batal edit</button><button type="button" class="btn btn-outline-secondary" id="btn-finish-rencana">Selesai</button></div>
+          </form>
+          <section class="saved-presets"><h3>Preset rencana tersimpan</h3><p class="form-help preset-list-help">Mengubah atau menghapus preset tidak mengubah isi kegiatan yang sudah ada.</p><div id="list-rencana-presets"></div></section>
+        </section>
+        <section id="preset-kegiatan-section" hidden>
+          <form id="form-new-preset"><div class="form-group"><label for="input-preset-label">Nama preset</label><input id="input-preset-label" class="form-control" placeholder="Contoh: Rapat koordinasi pengawasan" required></div><div class="form-group"><label for="input-preset-rincian">Rincian kerja harian</label><textarea id="input-preset-rincian" class="form-control" rows="3" required></textarea></div><div class="form-group"><label for="input-preset-output">Output kinerja</label><textarea id="input-preset-output" class="form-control" rows="3" required></textarea></div><p class="form-help">Gunakan <code>{hari}</code> dan <code>{tanggal}</code> agar tanggal menyesuaikan kegiatan.</p><div class="form-actions"><button type="submit" class="btn btn-primary">Simpan preset</button><button type="button" class="btn btn-outline-secondary" id="btn-cancel-new-preset">Selesai</button></div></form><section class="saved-presets"><h3>Preset kegiatan tersimpan</h3><div id="list-custom-presets"></div></section>
+        </section>
+        <section id="preset-autofill-section" hidden>
+          <div class="autofill-settings">
+            <label><input type="checkbox" id="autofill-enabled" checked> Gunakan saran saat mengetik</label>
+            <label><input type="checkbox" id="autofill-learn" checked> Pelajari isian baru secara otomatis</label>
+            <p class="form-help">Isian tabel dipelajari setelah Anda selesai mengisi kolom. Isian editor dipelajari setelah disimpan. Daftar disimpan bersama pengaturan aplikasi di laptop ini.</p>
+          </div>
+          <h3 id="autofill-form-title">Tambah saran</h3>
+          <form id="form-autofill">
+            <div class="form-group"><label for="autofill-field">Kolom tujuan</label><select id="autofill-field" class="form-control"><option value="rencana_kerja">Rencana hasil kerja</option><option value="rincian_kerja">Rincian kerja harian</option><option value="output">Output kinerja</option></select></div>
+            <div class="form-group"><label for="autofill-text">Teks saran</label><textarea id="autofill-text" class="form-control" rows="3" required placeholder="Tulis isian yang sering dipakai…"></textarea></div>
+            <p class="form-help">Untuk tanggal otomatis, gunakan <code>{hari}</code> dan <code>{tanggal}</code>. Saran dengan tanggal yang ditulis langsung tetap memakai tanggal tersebut; periksa sebelum digunakan.</p>
+            <p id="autofill-error" class="field-error" role="alert" hidden></p>
+            <div class="form-actions"><button type="submit" class="btn btn-primary" id="btn-save-autofill">Simpan saran</button><button type="button" class="btn btn-outline-secondary" id="btn-cancel-autofill-edit" hidden>Batal edit</button><button type="button" class="btn btn-outline-secondary" id="btn-finish-autofill">Selesai</button></div>
+          </form>
+          <section class="saved-presets"><h3>Saran tersimpan</h3><p class="form-help preset-list-help">Ubah, nonaktifkan, atau hapus saran di sini. Isi kegiatan yang sudah ada tetap disimpan. Riwayat otomatis dibatasi 300 saran.</p>
+            <div class="autofill-list-filters"><input type="search" id="autofill-search" class="form-control" placeholder="Cari teks saran…" aria-label="Cari saran"><select id="autofill-filter" class="form-control" aria-label="Filter kolom saran"><option value="ALL">Semua kolom</option><option value="rencana_kerja">Rencana hasil kerja</option><option value="rincian_kerja">Rincian kerja harian</option><option value="output">Output kinerja</option></select></div>
+            <p id="autofill-count" class="form-help" role="status"></p><div id="list-autofill"></div>
+          </section>
+        </section>
+      </div>
+    </div>
+  </dialog>
+  <dialog id="modal-documentation-dialog" class="modal-backdrop" aria-labelledby="documentation-title"><form id="form-documentation" class="modal-dialog documentation-dialog"><header class="modal-header"><div><h2 id="documentation-title">Dokumentasi hasil kerja</h2><p id="documentation-caption"></p></div><button type="button" class="btn btn-icon" id="btn-close-documentation" aria-label="Tutup dokumentasi"><svg class="icon"><use href="#i-close"/></svg></button></header><div class="modal-body editor-body"><div class="documentation-sizing"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><p><strong>Tinggi 3,3 inci · Rasio aspek terkunci</strong><span>Lebar mengikuti gambar asli. Setiap gambar ditambahkan sebagai satu halaman lampiran pada pratinjau, PDF, dan Word.</span></p></div><div class="form-group"><label for="documentation-file">Tambahkan gambar</label><input type="file" id="documentation-file" class="form-control" accept="image/jpeg,image/png,image/webp" multiple aria-describedby="documentation-help"><span class="form-help" id="documentation-help">JPG, PNG, atau WebP · Maksimal 10 MB per gambar dan 5 gambar per kegiatan.</span></div><p id="documentation-count" class="form-help" aria-live="polite"></p><div id="documentation-list"></div><p id="documentation-error" class="field-error" role="alert" hidden></p><p class="form-help documentation-storage">Gambar disimpan lokal setelah Anda memilih Simpan dokumentasi.</p></div><footer class="modal-footer"><span class="form-help">Ukuran cetak: 3,3 inci = 8,382 cm</span><div><button type="button" class="btn btn-outline-secondary" id="btn-cancel-documentation">Batal</button><button type="submit" class="btn btn-primary" id="btn-save-documentation">Simpan dokumentasi</button></div></footer></form></dialog>
+  <dialog id="modal-lembur-laporan-edit" class="modal-backdrop" aria-labelledby="lembur-edit-title">
+    <form class="modal-dialog editor-dialog" id="form-lembur-laporan-edit">
+      <header class="modal-header"><div><h2 id="lembur-edit-title">Edit laporan lembur</h2><p id="lembur-edit-caption"></p></div><button type="button" class="btn btn-icon" id="btn-close-lembur-edit" aria-label="Tutup editor laporan"><svg class="icon"><use href="#i-close"/></svg></button></header>
+      <div class="modal-body editor-body">
+        <div class="form-grid">
+          <div class="form-group"><label for="lembur-edit-date">Tanggal pelaksanaan</label><input type="date" class="form-control" id="lembur-edit-date" required></div>
+          <div class="form-group"><label for="lembur-edit-label">Teks tanggal tercetak</label><input type="text" class="form-control" id="lembur-edit-label" placeholder="06 Februari 2025" required></div>
+        </div>
+        <div class="form-group"><label for="lembur-edit-pelaksana">Nama pelaksana <span class="optional">(tanda tangan halaman 1)</span></label><input type="text" class="form-control" id="lembur-edit-pelaksana"></div>
+        <div class="form-group"><label for="lembur-edit-maksud">Maksud dan tujuan</label><textarea id="lembur-edit-maksud" class="form-control" rows="2"></textarea></div>
+        <div class="form-group"><label for="lembur-edit-proses">Proses kegiatan</label><textarea id="lembur-edit-proses" class="form-control" rows="5"></textarea></div>
+        <div class="form-group"><label for="lembur-edit-penutup">Penutup</label><textarea id="lembur-edit-penutup" class="form-control" rows="2"></textarea></div>
+        <div class="editor-tools"><button type="button" class="btn btn-text" id="btn-lembur-edit-copy"><svg class="icon"><use href="#i-copy"/></svg> Salin dari laporan sebelumnya</button></div>
+      </div>
+      <footer class="modal-footer"><button type="button" class="btn btn-outline-danger" id="btn-lembur-edit-delete"><svg class="icon"><use href="#i-trash"/></svg> Hapus laporan</button><div><button type="button" class="btn btn-outline-secondary" id="btn-cancel-lembur-edit">Batal</button><button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-check"/></svg> Simpan laporan</button></div></footer>
+    </form>
+  </dialog>
+  <dialog id="modal-lembur-photo-dialog" class="modal-backdrop" aria-labelledby="lembur-photo-title">
+    <form id="form-lembur-photo" class="modal-dialog documentation-dialog">
+      <header class="modal-header"><div><h2 id="lembur-photo-title">Dokumentasi foto lembur</h2><p id="lembur-photo-caption"></p></div><button type="button" class="btn btn-icon" id="btn-close-lembur-photo" aria-label="Tutup dokumentasi lembur"><svg class="icon"><use href="#i-close"/></svg></button></header>
+      <div class="modal-body editor-body">
+        <div class="documentation-sizing"><svg class="icon" aria-hidden="true"><use href="#i-image"/></svg><p><strong>Halaman 2 Laporan Lembur (DOKUMENTASI)</strong><span>Maksimal 5 foto per laporan; ukuran diskalakan proporsional di A4 potret.</span></p></div>
+        <div class="form-group"><label for="lembur-photo-file">Tambahkan gambar</label><input type="file" id="lembur-photo-file" class="form-control" accept="image/jpeg,image/png,image/webp" multiple><span class="form-help">JPG, PNG, atau WebP · Maksimal 10 MB per gambar.</span></div>
+        <p id="lembur-photo-count" class="form-help" aria-live="polite"></p>
+        <div id="lembur-photo-list"></div>
+        <p id="lembur-photo-error" class="field-error" role="alert" hidden></p>
+      </div>
+      <footer class="modal-footer"><span class="form-help">Disimpan lokal setelah klik Simpan foto</span><div><button type="button" class="btn btn-outline-secondary" id="btn-cancel-lembur-photo">Batal</button><button type="submit" class="btn btn-primary" id="btn-save-lembur-photo">Simpan foto</button></div></footer>
+    </form>
+  </dialog>
+  <dialog id="modal-lembur-hadir-edit" class="modal-backdrop" aria-labelledby="lembur-dh-edit-title">
+    <form class="modal-dialog editor-dialog" id="form-lembur-hadir-edit">
+      <header class="modal-header"><div><h2 id="lembur-dh-edit-title">Edit baris daftar hadir</h2><p id="lembur-dh-edit-caption"></p></div><button type="button" class="btn btn-icon" id="btn-close-lembur-dh-edit" aria-label="Tutup editor daftar hadir"><svg class="icon"><use href="#i-close"/></svg></button></header>
+      <div class="modal-body editor-body">
+        <div class="form-grid">
+          <div class="form-group"><label for="lembur-dh-edit-date">Tanggal lembur</label><input type="date" class="form-control" id="lembur-dh-edit-date" required></div>
+          <div class="form-group"><label for="lembur-dh-edit-label">Label tanggal <span class="optional">(bisa rentang, mis. 13 - 16 Februari 2025)</span></label><input type="text" class="form-control" id="lembur-dh-edit-label" required></div>
+        </div>
+        <div class="form-grid">
+          <div class="form-group"><label for="lembur-dh-edit-nama">Nama pegawai</label><input type="text" class="form-control" id="lembur-dh-edit-nama" list="lembur-spkl-datalist" required></div>
+          <div class="form-group"><label for="lembur-dh-edit-status">Status kepegawaian</label><select id="lembur-dh-edit-status" class="form-control"><option value="PNS">ASN PNS (NIP)</option><option value="PPPK">ASN PPPK (NIPPPK)</option></select></div>
+        </div>
+        <div class="form-group"><label for="lembur-dh-edit-nip">NIP / NIPPPK <span class="optional">(opsional)</span></label><input type="text" class="form-control" id="lembur-dh-edit-nip"></div>
+        <div class="form-grid">
+          <div class="form-group"><label for="lembur-dh-edit-mulai">Jam mulai</label><input type="text" class="form-control" id="lembur-dh-edit-mulai" placeholder="17:00"></div>
+          <div class="form-group"><label for="lembur-dh-edit-selesai">Jam selesai</label><input type="text" class="form-control" id="lembur-dh-edit-selesai" placeholder="20:00"></div>
+        </div>
+        <div class="form-group"><label for="lembur-dh-edit-uraian">Uraian kegiatan</label><textarea id="lembur-dh-edit-uraian" class="form-control" rows="3"></textarea></div>
+      </div>
+      <footer class="modal-footer"><button type="button" class="btn btn-outline-danger" id="btn-lembur-dh-edit-delete"><svg class="icon"><use href="#i-trash"/></svg> Hapus baris</button><div><button type="button" class="btn btn-outline-secondary" id="btn-cancel-lembur-dh-edit">Batal</button><button type="submit" class="btn btn-primary"><svg class="icon"><use href="#i-check"/></svg> Simpan baris</button></div></footer>
+    </form>
+  </dialog>
+  <dialog id="modal-lembur-period" class="modal-backdrop" aria-labelledby="lembur-period-modal-title">
+    <form class="modal-dialog lembur-period-dialog" id="form-lembur-create-period">
+      <header class="modal-header">
+        <div>
+          <h2 id="lembur-period-modal-title">Buat periode lembur baru</h2>
+          <p>Pilih bulan dan tahun lembur yang ingin dibuat atau dibuka.</p>
+        </div>
+        <button type="button" class="btn btn-icon" id="btn-close-lembur-period" aria-label="Tutup dialog periode lembur"><svg class="icon"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="modal-body editor-body">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="lembur-create-month">Bulan</label>
+            <select id="lembur-create-month" class="form-control">
+              <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option>
+              <option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option>
+              <option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="lembur-create-year">Tahun</label>
+            <input type="number" id="lembur-create-year" class="form-control" min="2024" max="2035" value="2026" required>
+          </div>
+        </div>
+        <div id="lembur-create-copy-wrap" class="lembur-create-option">
+          <label class="lembur-check-label" for="lembur-create-copy-settings">
+            <input type="checkbox" id="lembur-create-copy-settings" checked>
+            <span>
+              <strong>Salin pengaturan dari periode aktif</strong>
+              <small>Membawa Instansi, Pejabat Pengesah, Paraf/TTD, dan daftar pegawai SPKL. Nomor SPKL &amp; tanggal penetapan otomatis disesuaikan ke bulan baru.</small>
+            </span>
+          </label>
+        </div>
+        <p id="lembur-create-status" class="lembur-period-hint" role="status"></p>
+        <p id="lembur-create-error" class="field-error" role="alert" hidden></p>
+      </div>
+      <footer class="modal-footer">
+        <span class="form-help">Berkas langsung disimpan lokal</span>
+        <div>
+          <button type="button" class="btn btn-outline-secondary" id="btn-cancel-lembur-period">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btn-lembur-create-submit"><svg class="icon"><use href="#i-plus"/></svg> Buat periode</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="modal-reset-data" class="modal-backdrop" aria-labelledby="reset-modal-title">
+    <form class="modal-dialog lembur-period-dialog" id="form-reset-data">
+      <header class="modal-header">
+        <div>
+          <h2 id="reset-modal-title">Reset seluruh isi dokumen</h2>
+          <p>Pilih jenis dokumen yang ingin dikosongkan. Operasi ini tidak dapat dibatalkan dari browser.</p>
+        </div>
+        <button type="button" class="btn btn-icon" id="btn-close-reset-modal" aria-label="Tutup dialog reset dokumen"><svg class="icon"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="modal-body editor-body">
+        <fieldset class="reset-scope-fieldset">
+          <legend class="sr-only">Pilih dokumen yang akan direset</legend>
+          <div class="reset-scope-list">
+            <label class="reset-scope-option" for="reset-scope-wfa">
+              <input type="radio" name="reset-scope" id="reset-scope-wfa" value="wfa">
+              <span>
+                <strong>Dokumen Laporan WFA saja</strong>
+                <small>Menghapus seluruh periode laporan WFA tersimpan. Profil dan preset tetap dipertahankan.</small>
+              </span>
+            </label>
+            <label class="reset-scope-option" for="reset-scope-lembur">
+              <input type="radio" name="reset-scope" id="reset-scope-lembur" value="lembur" checked>
+              <span>
+                <strong>Dokumen Lembur saja</strong>
+                <small>Menghapus seluruh periode Laporan Lembur, Daftar Hadir, dan SPKL. Aturan tarif ASN tetap dipertahankan.</small>
+              </span>
+            </label>
+            <label class="reset-scope-option" for="reset-scope-both">
+              <input type="radio" name="reset-scope" id="reset-scope-both" value="both">
+              <span>
+                <strong>Keduanya (WFA &amp; Dokumen Lembur)</strong>
+                <small>Mengosongkan seluruh periode Laporan WFA dan Dokumen Lembur sekaligus.</small>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+        <p class="lembur-period-hint">Cadangan otomatis tetap dibuat lebih dulu di folder <code>data/backups/</code> sebelum berkas dihapus.</p>
+        <div class="form-group reset-confirm-box">
+          <label for="reset-confirm-input">Ketik <code>KONFIRMASI</code> untuk mengaktifkan tombol hapus</label>
+          <input type="text" id="reset-confirm-input" class="form-control" autocomplete="off" spellcheck="false" placeholder="KONFIRMASI" required>
+        </div>
+        <p id="reset-modal-error" class="field-error" role="alert" hidden></p>
+      </div>
+      <footer class="modal-footer">
+        <span class="form-help">Wajib ketik huruf kapital</span>
+        <div>
+          <button type="button" class="btn btn-outline-secondary" id="btn-cancel-reset-modal">Batal</button>
+          <button type="submit" class="btn btn-primary" id="btn-confirm-reset-data" disabled><svg class="icon"><use href="#i-trash"/></svg> Hapus &amp; Reset</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+  <dialog id="modal-update-dialog" class="modal-backdrop" aria-labelledby="update-modal-title">
+    <div class="modal-dialog update-dialog">
+      <header class="modal-header">
+        <div>
+          <h2 id="update-modal-title">Pembaruan aplikasi</h2>
+          <p id="update-modal-subtitle">Versi terpasang v1.0.0</p>
+        </div>
+        <button type="button" class="btn btn-icon" id="btn-close-update-modal" aria-label="Tutup dialog pembaruan"><svg class="icon"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="modal-body editor-body update-dialog-body">
+        <div class="update-meta-grid">
+          <div class="update-meta-item">
+            <span class="overview-label">Versi terpasang</span>
+            <strong id="update-installed-version">v1.0.0</strong>
+          </div>
+          <div class="update-meta-item">
+            <span class="overview-label">Mode instalasi</span>
+            <strong id="update-install-mode">Memuat…</strong>
+          </div>
+          <div class="update-meta-item">
+            <span class="overview-label">Versi tersedia</span>
+            <strong id="update-latest-version">Belum diperiksa</strong>
+          </div>
+        </div>
+
+        <div id="update-status-banner" class="update-status-card" role="status">
+          <strong id="update-status-title">Siap memeriksa pembaruan</strong>
+          <p id="update-status-detail">Data kerja di folder data/ dan konfigurasi tetap aman selama proses pembaruan.</p>
+        </div>
+
+        <div id="update-progress-wrap" class="update-progress" hidden>
+          <div class="update-progress-head">
+            <span id="update-progress-label">Memproses…</span>
+            <span id="update-progress-text">0%</span>
+          </div>
+          <progress id="update-progress-bar" max="100" value="0"></progress>
+        </div>
+
+        <section class="update-notes-section" aria-labelledby="update-notes-heading">
+          <div class="update-notes-head">
+            <h3 id="update-notes-heading">Catatan rilis (CHANGELOG)</h3>
+            <span id="update-release-meta" class="form-help"></span>
+          </div>
+          <pre id="update-changelog" class="update-changelog">Memuat catatan rilis…</pre>
+        </section>
+
+        <div class="update-primary-actions">
+          <button type="button" id="btn-update-check" class="btn btn-outline-secondary">
+            <svg class="icon"><use href="#i-refresh"/></svg> Periksa Pembaruan
+          </button>
+          <button type="button" id="btn-update-install" class="btn btn-primary" disabled>
+            <svg class="icon"><use href="#i-download"/></svg> Pasang Pembaruan
+          </button>
+          <button type="button" id="btn-update-local-zip" class="btn btn-outline-secondary">
+            <svg class="icon"><use href="#i-upload"/></svg> Pasang dari ZIP Lokal
+          </button>
+          <input type="file" id="update-local-zip-input" accept=".zip" hidden>
+        </div>
+
+        <details id="update-settings-panel" class="update-settings-details">
+          <summary>Pengaturan sumber pembaruan</summary>
+          <form id="form-update-settings" class="update-settings-form">
+            <div class="form-grid">
+              <div class="form-group">
+                <label for="update-source-mode">Sumber pembaruan</label>
+                <select id="update-source-mode" class="form-control">
+                  <option value="github">GitHub Releases (latest.json + API fallback)</option>
+                  <option value="manifest_url">URL Manifest Kustom (HTTP/HTTPS)</option>
+                  <option value="local_folder">Folder Lokal / Jaringan (berisi latest.json)</option>
+                </select>
+              </div>
+              <div class="form-group" id="update-group-repo">
+                <label for="update-github-repo">Repositori GitHub (pemilik/repo)</label>
+                <input type="text" id="update-github-repo" class="form-control" placeholder="ilhampoetra70-ai/laporan-wfa" autocomplete="off">
+              </div>
+            </div>
+            <div class="form-group" id="update-group-token">
+              <label for="update-github-token">Token GitHub <span class="optional">(opsional, untuk repo privat atau saat limit API)</span></label>
+              <input type="password" id="update-github-token" class="form-control" placeholder="Kosongkan jika memakai rilis publik atau pertahankan token tersimpan" autocomplete="off">
+            </div>
+            <div class="form-group" id="update-group-manifest" hidden>
+              <label for="update-manifest-url">URL Manifest (latest.json)</label>
+              <input type="url" id="update-manifest-url" class="form-control" placeholder="https://contoh.go.id/wfa/latest.json">
+            </div>
+            <div class="form-group" id="update-group-folder" hidden>
+              <label for="update-local-folder">Jalur Folder Lokal / Jaringan</label>
+              <input type="text" id="update-local-folder" class="form-control" placeholder="\\server\share\laporan-wfa-releases">
+            </div>
+            <label class="lembur-check-label update-auto-check-label" for="update-auto-check">
+              <input type="checkbox" id="update-auto-check" checked>
+              <span>Periksa pembaruan di latar belakang saat aplikasi dibuka</span>
+            </label>
+            <p id="update-settings-error" class="field-error" role="alert" hidden></p>
+            <div class="form-actions">
+              <button type="submit" id="btn-save-update-settings" class="btn btn-primary btn-sm">
+                <svg class="icon icon-small"><use href="#i-check"/></svg> Simpan pengaturan sumber
+              </button>
+            </div>
+          </form>
+        </details>
+      </div>
+    </div>
+  </dialog>
+  <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
+</body>
+</html>
