@@ -332,7 +332,19 @@ def verify_sha256(file_path: Path | str, expected_sha256: str) -> str:
     return actual
 
 
-def _validate_zip_entry(info: zipfile.ZipInfo, dest_root: Path) -> Path:
+def _win_long_path(path: Path | str) -> str:
+    """Return Windows extended-length path (\\\\?\\...) when length >= 240 chars."""
+    p = os.path.abspath(str(path))
+    if os.name != "nt" or p.startswith("\\\\?\\"):
+        return p
+    if len(p) >= 240:
+        if p.startswith("\\\\"):
+            return "\\\\?\\UNC\\" + p[2:]
+        return "\\\\?\\" + p
+    return p
+
+
+def _validate_zip_entry(info: zipfile.ZipInfo, dest_root: Path) -> list[str]:
     raw_name = info.filename
     if "\x00" in raw_name:
         raise UpdateSecurityError(f"Entri ZIP mengandung karakter nol ilegal: {raw_name!r}")
@@ -344,43 +356,54 @@ def _validate_zip_entry(info: zipfile.ZipInfo, dest_root: Path) -> Path:
     parts = [part for part in PurePosixPath(normalized).parts if part not in ("", ".")]
     if any(part == ".." for part in parts):
         raise UpdateSecurityError(f"Entri ZIP mencoba keluar dari folder tujuan (Zip-Slip ditolak): {raw_name!r}")
-    target = (dest_root / Path(*parts)).resolve() if parts else dest_root
-    if target != dest_root and not target.is_relative_to(dest_root):
+    norm_root = os.path.normcase(os.path.abspath(str(dest_root)))
+    candidate = os.path.normcase(os.path.normpath(os.path.join(norm_root, *parts))) if parts else norm_root
+    if candidate != norm_root and os.path.commonpath([norm_root, candidate]) != norm_root:
         raise UpdateSecurityError(f"Entri ZIP melewati batas direktori (Zip-Slip ditolak): {raw_name!r}")
-    return target
+    return parts
 
 
 def safe_extract_zip(zip_path: Path | str, dest_dir: Path | str) -> Path:
     """Extract ZIP safely after checking every entry against Zip-Slip path traversal.
 
-    If the archive wraps everything inside a single top-level directory, returns that
-    directory so callers see the normalized payload root.
+    Strips a single top-level wrapper directory during extraction (which also keeps
+    extracted paths shorter on Windows MAX_PATH).
     """
     archive_path = Path(zip_path)
     dest_root = Path(dest_dir).resolve()
-    dest_root.mkdir(parents=True, exist_ok=True)
+    os.makedirs(_win_long_path(dest_root), exist_ok=True)
     try:
         with zipfile.ZipFile(archive_path, "r") as zf:
             infos = zf.infolist()
             if not infos:
                 raise UpdateError("Berkas ZIP pembaruan kosong.")
-            resolved_targets = []
+            validated: list[tuple[zipfile.ZipInfo, list[str]]] = []
             for info in infos:
-                resolved = _validate_zip_entry(info, dest_root)
-                resolved_targets.append((info, resolved))
-            for info, target in resolved_targets:
-                if info.is_dir():
-                    target.mkdir(parents=True, exist_ok=True)
+                parts = _validate_zip_entry(info, dest_root)
+                validated.append((info, parts))
+
+            # Detect single top-level wrapper folder (ignore __MACOSX) and unwrap before disk write.
+            non_mac = [(info, parts) for info, parts in validated if parts and parts[0] != "__MACOSX"]
+            top_names = {parts[0] for _, parts in non_mac}
+            has_top_file = any(len(parts) == 1 and not info.is_dir() for info, parts in non_mac)
+            strip_wrapper = len(top_names) == 1 and not has_top_file
+
+            for info, parts in validated:
+                if not parts or parts[0] == "__MACOSX":
                     continue
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with zf.open(info, "r") as src, target.open("wb") as dst:
+                rel_parts = parts[1:] if strip_wrapper else parts
+                if not rel_parts:
+                    continue
+                target = dest_root.joinpath(*rel_parts)
+                if info.is_dir():
+                    os.makedirs(_win_long_path(target), exist_ok=True)
+                    continue
+                os.makedirs(_win_long_path(target.parent), exist_ok=True)
+                with zf.open(info, "r") as src, open(_win_long_path(target), "wb") as dst:
                     shutil.copyfileobj(src, dst, length=1024 * 1024)
     except zipfile.BadZipFile as error:
         raise UpdateIntegrityError(f"Berkas ZIP pembaruan rusak atau tidak valid: {error}") from error
 
-    top_entries = [entry for entry in dest_root.iterdir() if entry.name != "__MACOSX"]
-    if len(top_entries) == 1 and top_entries[0].is_dir():
-        return top_entries[0]
     return dest_root
 
 
@@ -761,7 +784,7 @@ def stage_local_zip(
 
     staging_base = Path(staging_root).resolve()
     if staging_base.exists():
-        shutil.rmtree(staging_base, ignore_errors=True)
+        shutil.rmtree(_win_long_path(staging_base), ignore_errors=True)
     payload_dir = safe_extract_zip(archive, staging_base)
 
     entry = expected_entry_point(install_mode)
@@ -841,6 +864,61 @@ function Is-ProtectedName {{
     return $Protected -contains $Name.ToLowerInvariant()
 }}
 
+function To-LongPath {{
+    param([string]$Path)
+    $full = [System.IO.Path]::GetFullPath($Path)
+    if ($full.StartsWith('\\\\?\\')) {{ return $full }}
+    if ($full.Length -ge 240) {{
+        if ($full.StartsWith('\\\\')) {{ return '\\\\?\\UNC\\' + $full.Substring(2) }}
+        return '\\\\?\\' + $full
+    }}
+    return $full
+}}
+
+function Copy-ItemSafe {{
+    param([string]$Src, [string]$Dst)
+    $srcLong = To-LongPath $Src
+    if (Test-Path -LiteralPath $srcLong -PathType Container) {{
+        $dstLong = To-LongPath $Dst
+        if (-not [System.IO.Directory]::Exists($dstLong)) {{
+            [System.IO.Directory]::CreateDirectory($dstLong) | Out-Null
+        }}
+        & robocopy.exe $Src $Dst /E /R:2 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+        if ($LASTEXITCODE -ge 8) {{
+            throw "Robocopy gagal ($LASTEXITCODE) dari $Src ke $Dst"
+        }}
+    }} else {{
+        $dstLong = To-LongPath $Dst
+        $parentLong = To-LongPath (Split-Path -Parent $Dst)
+        if (-not [System.IO.Directory]::Exists($parentLong)) {{
+            [System.IO.Directory]::CreateDirectory($parentLong) | Out-Null
+        }}
+        [System.IO.File]::Copy($srcLong, $dstLong, $true)
+    }}
+}}
+
+function Remove-ItemSafe {{
+    param([string]$Path)
+    $longPath = To-LongPath $Path
+    if (Test-Path -LiteralPath $longPath -PathType Container) {{
+        try {{
+            Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
+            return
+        }} catch {{
+            $emptyDir = Join-Path ([System.IO.Path]::GetTempPath()) ("wfa-empty-" + [guid]::NewGuid().ToString('N'))
+            New-Item -ItemType Directory -Path $emptyDir -Force | Out-Null
+            try {{
+                & robocopy.exe $emptyDir $Path /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+                [System.IO.Directory]::Delete($longPath, $true)
+            }} finally {{
+                Remove-Item -LiteralPath $emptyDir -Force -ErrorAction SilentlyContinue
+            }}
+        }}
+    }} elseif ([System.IO.File]::Exists($longPath)) {{
+        [System.IO.File]::Delete($longPath)
+    }}
+}}
+
 if ($ParentPid -gt 0) {{
     for ($i = 0; $i -lt 160; $i++) {{
         $proc = Get-Process -Id $ParentPid -ErrorAction SilentlyContinue
@@ -864,7 +942,7 @@ $BackedUpNames = @()
 $ExistingItems = @(Get-ChildItem -LiteralPath $TargetDir -Force | Where-Object {{ -not (Is-ProtectedName $_.Name) }})
 foreach ($item in $ExistingItems) {{
     if ($InstallMode -eq 'portable' -or ($StagedNames -contains $item.Name.ToLowerInvariant())) {{
-        Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $BackupDir $item.Name) -Recurse -Force
+        Copy-ItemSafe $item.FullName (Join-Path $BackupDir $item.Name)
         $BackedUpNames += $item.Name.ToLowerInvariant()
     }}
 }}
@@ -873,19 +951,19 @@ foreach ($item in $ExistingItems) {{
 try {{
     if ($InstallMode -eq 'portable') {{
         foreach ($item in $ExistingItems) {{
-            Remove-Item -LiteralPath $item.FullName -Recurse -Force
+            Remove-ItemSafe $item.FullName
         }}
     }}
     foreach ($item in $StagedItems) {{
         $dest = Join-Path $TargetDir $item.Name
-        if ($InstallMode -eq 'source' -and (Test-Path -LiteralPath $dest)) {{
-            Remove-Item -LiteralPath $dest -Recurse -Force
+        if ($InstallMode -eq 'source' -and (Test-Path -LiteralPath (To-LongPath $dest))) {{
+            Remove-ItemSafe $dest
         }}
-        Copy-Item -LiteralPath $item.FullName -Destination $dest -Recurse -Force
+        Copy-ItemSafe $item.FullName $dest
     }}
 
     $VerifyPath = Join-Path $TargetDir $EntryPoint
-    if (-not (Test-Path -LiteralPath $VerifyPath)) {{
+    if (-not (Test-Path -LiteralPath (To-LongPath $VerifyPath))) {{
         throw "Entry point tidak ditemukan setelah pembaruan: $VerifyPath"
     }}
 }}
@@ -896,12 +974,12 @@ catch {{
         $CurrentNonProtected = @(Get-ChildItem -LiteralPath $TargetDir -Force | Where-Object {{ -not (Is-ProtectedName $_.Name) }})
         foreach ($item in $CurrentNonProtected) {{
             if ($InstallMode -eq 'portable' -or ($StagedNames -contains $item.Name.ToLowerInvariant())) {{
-                Remove-Item -LiteralPath $item.FullName -Recurse -Force -ErrorAction SilentlyContinue
+                try {{ Remove-ItemSafe $item.FullName }} catch {{}}
             }}
         }}
         $BackupItems = @(Get-ChildItem -LiteralPath $BackupDir -Force)
         foreach ($item in $BackupItems) {{
-            Copy-Item -LiteralPath $item.FullName -Destination (Join-Path $TargetDir $item.Name) -Recurse -Force
+            Copy-ItemSafe $item.FullName (Join-Path $TargetDir $item.Name)
         }}
     }}
     catch {{
@@ -933,7 +1011,7 @@ Write-ReceiptJson @{{
 try {{
     $OldBackups = @(Get-ChildItem -LiteralPath $BackupRoot -Directory | Sort-Object Name -Descending | Select-Object -Skip 3)
     foreach ($old in $OldBackups) {{
-        Remove-Item -LiteralPath $old.FullName -Recurse -Force -ErrorAction SilentlyContinue
+        try {{ Remove-ItemSafe $old.FullName }} catch {{}}
     }}
 }} catch {{}}
 

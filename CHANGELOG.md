@@ -7,6 +7,14 @@ dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-05
+
+### Fixed
+- Mengatasi kegagalan ekstraksi dan swap pembaruan (`Errno 2 / FileNotFoundError`) di Windows ketika folder aplikasi berada pada jalur bersarang yang melebihi batas 260 karakter (`MAX_PATH`), misalnya berkas `lxml/isoschematron/.../iso_schematron_skeleton_for_xslt1.xsl`:
+  - `safe_extract_zip()` kini membuka folder pembungkus terluar ZIP sebelum menulis ke disk dan memakai jalur panjang Windows (`\\?\`).
+  - Folder staging pembaruan dipindahkan ke direktori sementara sistem yang singkat (`%TEMP%\wfa-upd\`).
+  - Skrip PowerShell *atomic swap* memakai `robocopy` dan API jalur panjang `\\?\` untuk pencadangan, penukaran, dan *rollback*.
+
 ## [1.1.0] - 2026-12-05
 
 ### Added

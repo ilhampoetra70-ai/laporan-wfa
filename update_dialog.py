@@ -185,9 +185,9 @@ class UpdateDialogController:
 
     def _prepare_swap_from_staged(self, staged: dict, to_version: str, launch_swap: bool) -> dict:
         relaunch_exe, relaunch_args = self._relaunch_command()
-        backup_root = self.data_dir / "update-backups"
+        backup_root = self.data_dir / "_bak"
         receipt_path = updater.receipt_file_path(self.data_dir)
-        script_path = staged["staging_base"] / "apply-update.ps1"
+        script_path = staged["payload_dir"].parent / "apply-update.ps1"
         script_text = updater.build_swap_script(
             target_dir=self.app_root,
             staging_dir=staged["payload_dir"],
@@ -240,11 +240,11 @@ class UpdateDialogController:
             self._status_message = f"Mengunduh pembaruan v{to_version}…"
 
         def _work():
-            staging_root = self.data_dir / "update-staging" / f"v{to_version}"
+            staging_root = Path(tempfile.gettempdir()) / "wfa-upd" / f"v{to_version}"
             zip_dest = staging_root / (asset.get("filename") or f"update-v{to_version}.zip")
             try:
                 if staging_root.exists():
-                    shutil.rmtree(staging_root, ignore_errors=True)
+                    shutil.rmtree(updater._win_long_path(staging_root), ignore_errors=True)
                 staging_root.mkdir(parents=True, exist_ok=True)
 
                 def _on_progress(done: int, total: int):
@@ -270,7 +270,7 @@ class UpdateDialogController:
                     self._progress_percent = 88
                     self._status_message = "Memverifikasi & mengekstrak paket pembaruan…"
 
-                extract_dir = staging_root / "payload"
+                extract_dir = staging_root / "p"
                 staged = updater.stage_local_zip(
                     zip_dest,
                     extract_dir,
@@ -329,10 +329,10 @@ class UpdateDialogController:
             self._error_message = ""
             self._status_message = f"Memverifikasi berkas ZIP lokal ({filename})…"
 
-        staging_root = self.data_dir / "update-staging" / "local"
+        staging_root = Path(tempfile.gettempdir()) / "wfa-upd" / "local"
         try:
             if staging_root.exists():
-                shutil.rmtree(staging_root, ignore_errors=True)
+                shutil.rmtree(updater._win_long_path(staging_root), ignore_errors=True)
             staging_root.mkdir(parents=True, exist_ok=True)
             safe_name = Path(filename or "local-update.zip").name or "local-update.zip"
             zip_path = staging_root / safe_name
@@ -340,7 +340,7 @@ class UpdateDialogController:
 
             staged = updater.stage_local_zip(
                 zip_path,
-                staging_root / "payload",
+                staging_root / "p",
                 install_mode=self.install_mode,
                 expected_sha256=expected_sha256,
             )

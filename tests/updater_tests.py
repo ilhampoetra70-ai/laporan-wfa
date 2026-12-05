@@ -118,7 +118,10 @@ class UpdaterTestSuite(unittest.TestCase):
 
     def test_02_changelog_extraction_and_bump(self):
         current_notes = updater.extract_changelog_section(ROOT / "CHANGELOG.md", app_version.APP_VERSION)
-        self.assertIn("### Added", current_notes)
+        self.assertTrue(
+            any(h in current_notes for h in ("### Added", "### Fixed", "### Changed")),
+            f"Unexpected changelog format: {current_notes!r}",
+        )
         latest = updater.extract_changelog_section(ROOT / "CHANGELOG.md")
         self.assertEqual(latest, current_notes)
         v100_notes = updater.extract_changelog_section(ROOT / "CHANGELOG.md", "1.0.0")
@@ -507,6 +510,72 @@ class UpdaterTestSuite(unittest.TestCase):
             ack_res = json.load(resp)
         self.assertTrue(ack_res["acknowledged"])
         self.assertIsNone(ack_res["state"]["receipt"])
+
+    def test_07_windows_long_path_extraction_and_swap(self):
+        # Reproduce >260-char nested portable path with lxml iso_schematron XSL file
+        deep_rel = (
+            "_internal/lxml/isoschematron/resources/xsl/iso-schematron-xslt1/"
+            "iso_schematron_skeleton_for_xslt1.xsl"
+        )
+        nested_target = (
+            self.tmp_path
+            / ("PROYEK_APP_BAWASLU_" + "A" * 30)
+            / "Laporan-WFA-Portable-v1.0.0-win64"
+            / "Laporan-WFA-Portable-v1.0.0-win64"
+        )
+        os.makedirs(updater._win_long_path(nested_target / "_internal" / "lxml" / "isoschematron" / "resources" / "xsl" / "iso-schematron-xslt1"), exist_ok=True)
+        os.makedirs(updater._win_long_path(nested_target / "data"), exist_ok=True)
+        with open(updater._win_long_path(nested_target / "Laporan WFA.exe"), "wb") as f:
+            f.write(b"EXE-V1")
+        with open(updater._win_long_path(nested_target / deep_rel), "wb") as f:
+            f.write(b"<xsl:stylesheet>v1</xsl:stylesheet>")
+        with open(updater._win_long_path(nested_target / "data" / "keep.txt"), "w", encoding="utf-8") as f:
+            f.write("user-data")
+
+        deep_zip = self.tmp_path / "long-path-v1.1.1.zip"
+        deep_zip.write_bytes(
+            _make_zip_bytes(
+                {
+                    "Laporan-WFA-Portable-v1.1.1-win64/Laporan WFA.exe": b"EXE-V2",
+                    f"Laporan-WFA-Portable-v1.1.1-win64/{deep_rel}": b"<xsl:stylesheet>v2</xsl:stylesheet>",
+                    "Laporan-WFA-Portable-v1.1.1-win64/release-info.json": json.dumps({"version": "1.1.1"}).encode(),
+                }
+            )
+        )
+
+        # Even if staging base itself is long, wrapper stripping + \\?\ extraction must succeed
+        long_stage = self.tmp_path / ("stage_" + "S" * 90) / "p"
+        staged = updater.stage_local_zip(deep_zip, long_stage, install_mode="portable")
+        staged_xsl = staged["payload_dir"] / deep_rel
+        self.assertGreater(len(str(staged_xsl)), 260)
+        self.assertTrue(os.path.isfile(updater._win_long_path(staged_xsl)))
+
+        target_xsl = nested_target / deep_rel
+        self.assertGreater(len(str(target_xsl)), 260)
+        receipt_path = nested_target / "data" / "update-receipt.json"
+        script = updater.write_swap_script(
+            self.tmp_path / "swap_long.ps1",
+            updater.build_swap_script(
+                target_dir=nested_target,
+                staging_dir=staged["payload_dir"],
+                backup_root=nested_target / "data" / "_bak",
+                receipt_path=receipt_path,
+                install_mode="portable",
+                from_version="1.0.0",
+                to_version="1.1.1",
+            ),
+        )
+        proc = updater.launch_swap_script(script, wait=True)
+        self.assertEqual(proc.returncode, 0, proc.stderr + "\n" + proc.stdout)
+        with open(updater._win_long_path(nested_target / "Laporan WFA.exe"), "rb") as f:
+            self.assertEqual(f.read(), b"EXE-V2")
+        with open(updater._win_long_path(target_xsl), "rb") as f:
+            self.assertEqual(f.read(), b"<xsl:stylesheet>v2</xsl:stylesheet>")
+        with open(updater._win_long_path(nested_target / "data" / "keep.txt"), "r", encoding="utf-8") as f:
+            self.assertEqual(f.read(), "user-data")
+        root_long = ("\\\\?\\" + os.path.abspath(str(self.tmp_path))) if os.name == "nt" else str(self.tmp_path)
+        shutil.rmtree(root_long, ignore_errors=True)
+        self.tmp_path.mkdir(exist_ok=True)
 
 
 if __name__ == "__main__":
