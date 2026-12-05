@@ -3,10 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      var _cs = localStorage.getItem('color-scheme');
+      if (_cs === 'light' || _cs === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = _cs;
+      }
+    } catch (e) {}
+  </script>
   <meta name="theme-color" content="#b42332">
-  <title>Laporan Kinerja WFA v1.1.2 — Bawaslu Tojo Una-Una</title>
+  <title>Laporan Kinerja WFA v1.2.0 — Bawaslu Tojo Una-Una</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23b42332'/%3E%3Cpath d='m9 12 5 17 6-12 6 12 5-17' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
+  <script src="theme.js" defer></script>
   <script src="app.js" defer></script>
   <script src="workspace.js" defer></script>
   <script src="persistence.js" defer></script>
@@ -45,6 +55,8 @@
     <symbol id="i-printer" viewBox="0 0 24 24"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
     <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79Z"/></symbol>
   </svg>
   <a class="skip-link" href="#main-content">Lewati ke isi utama</a>
   <header class="app-header"><div class="header-inner">
@@ -55,10 +67,14 @@
       <button type="button" class="module-switch-btn" id="btn-module-settings" aria-pressed="false"><svg class="icon icon-small" aria-hidden="true"><use href="#i-sliders"/></svg> Pengaturan</button>
     </nav>
     <div class="header-meta">
+      <button type="button" class="btn btn-outline-secondary btn-sm btn-theme-toggle" id="btn-theme-toggle" title="Ganti tema terang / gelap">
+        <span class="theme-opt-dark"><svg class="icon icon-small" aria-hidden="true"><use href="#i-moon"/></svg><span class="sr-only">Aktifkan mode gelap</span></span>
+        <span class="theme-opt-light"><svg class="icon icon-small" aria-hidden="true"><use href="#i-sun"/></svg><span class="sr-only">Aktifkan mode terang</span></span>
+      </button>
       <button type="button" class="btn btn-outline-secondary btn-sm btn-update-nav" id="btn-open-update-dialog" aria-label="Pembaruan aplikasi">
         <svg class="icon icon-small" aria-hidden="true"><use href="#i-refresh"/></svg>
         <span>Pembaruan</span>
-        <span class="update-version-pill" id="header-version-label">v1.1.2</span>
+        <span class="update-version-pill" id="header-version-label">v1.2.0</span>
         <span class="update-dot" id="update-badge-dot" hidden aria-hidden="true"></span>
       </button>
       <span class="local-indicator"><span class="status-dot"></span> Ruang kerja lokal</span>
@@ -479,13 +495,24 @@
               <button type="button" class="zoom-btn" id="btn-zoom-in" aria-label="Perbesar tampilan" title="Perbesar tampilan">+</button>
             </div>
           </div>
+          <div class="settings-row settings-row-divider">
+            <div>
+              <h2 id="settings-theme-title">Tema tampilan</h2>
+              <p id="theme-system-hint">Ikuti pengaturan sistem (saat ini terang), atau pilih mode terang/gelap secara manual.</p>
+            </div>
+            <div class="theme-segmented" id="theme-mode-group" role="group" aria-labelledby="settings-theme-title">
+              <button type="button" class="theme-seg-btn" data-theme-choice="system" aria-pressed="true">Sistem</button>
+              <button type="button" class="theme-seg-btn" data-theme-choice="light" aria-pressed="false"><svg class="icon icon-small" aria-hidden="true"><use href="#i-sun"/></svg> Terang</button>
+              <button type="button" class="theme-seg-btn" data-theme-choice="dark" aria-pressed="false"><svg class="icon icon-small" aria-hidden="true"><use href="#i-moon"/></svg> Gelap</button>
+            </div>
+          </div>
         </section>
 
         <section class="settings-card" aria-labelledby="settings-update-title">
           <div class="settings-row">
             <div>
               <h2 id="settings-update-title">Pembaruan aplikasi</h2>
-              <p id="settings-version-summary">Versi terpasang v1.1.2 · Periksa rilis terbaru atau pasang paket pembaruan ZIP secara aman.</p>
+              <p id="settings-version-summary">Versi terpasang v1.2.0 · Periksa rilis terbaru atau pasang paket pembaruan ZIP secara aman.</p>
             </div>
             <div class="settings-actions">
               <button type="button" id="btn-settings-open-update" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-refresh"/></svg> Buka pembaruan</button>

@@ -7,6 +7,14 @@ dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-05
+
+### Added
+- **Mode Gelap & Mode Terang (Dark/Light Mode)** di seluruh antarmuka aplikasi (`web/theme.js` & `web/style.css`):
+  - Mengikuti preferensi sistem secara otomatis secara bawaan (`color-scheme: light dark`) dengan skrip pencegahan kilatan awal (*FOUC prevention*).
+  - Tombol cepat pergantian tema di bilah header (`#btn-theme-toggle`) serta pemilih 3 mode (`Sistem`, `Terang`, `Gelap`) di menu **Pengaturan**.
+  - Tokenisasi warna penuh untuk tabel, formulir, kartu ringkasan, modal editor, wizard onboarding, dialog pembaruan, scrollbar, serta menjaga kanvas pratinjau dokumen/cetak dan kotak paraf tetap berlatar terang.
+
 ## [1.1.2] - 2026-12-05
 
 ### Fixed
