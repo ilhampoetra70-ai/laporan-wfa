@@ -150,7 +150,8 @@ class WFAAppServer(BaseHTTPRequestHandler):
             month = int(query['month'][0]) if query.get('month') and query['month'][0].isdigit() else today.month
             config = store.load_settings()
             pegawai = config['pegawai'] if config else generator.DEFAULT_PEGAWAI
-            return self._send_json(lembur_store.default_lembur(year, month, pegawai))
+            lembur_defs = config.get('lemburDefaults') if config else None
+            return self._send_json(lembur_store.default_lembur(year, month, pegawai, lembur_defaults=lembur_defs))
         if path == '/api/lembur/rules':
             return self._send_json(lembur_store.load_rules())
         if path == '/api/lembur/summary':
@@ -176,7 +177,10 @@ class WFAAppServer(BaseHTTPRequestHandler):
             data = store.load(key)
             return self._send_json(data if data else {'error': 'Periode belum tersimpan.'}, 200 if data else 404)
         if path == '/api/settings':
-            return self._send_json(store.load_settings() or {'revision': 0})
+            payload = store.load_settings() or {'revision': 0, 'onboardingCompleted': False}
+            payload['needsOnboarding'] = store.needs_onboarding()
+            payload['onboardingDisabled'] = store.onboarding_disabled()
+            return self._send_json(payload)
         if path == '/api/backup':
             return self._send_download(store.backup(), 'application/zip', f'CADANGAN_WFA_{date.today().isoformat()}.zip')
         if path == '/api/recovery':
@@ -224,6 +228,8 @@ class WFAAppServer(BaseHTTPRequestHandler):
                 return self._send_json({'workspace': result, 'already_exists': existing is not None, 'recovery': str(snapshot)})
         if path == '/api/settings':
             return self._send_json(store.save_settings(data, data.get('revision')))
+        if path == '/api/onboarding/complete':
+            return self._send_json(self._complete_onboarding(data))
         if path.startswith('/api/workspaces/'):
             key = path.removeprefix('/api/workspaces/')
             if key.endswith('/recover'):
@@ -329,6 +335,58 @@ class WFAAppServer(BaseHTTPRequestHandler):
             rendered = lembur_export.render_lembur(clean, doc_type)
             return self._send_download(rendered['pdf'].read_bytes(), 'application/pdf', f'{prefix} {month} {year}.pdf')
         self._send_json({'error': 'Endpoint API tidak ditemukan.'}, 404)
+
+    def _complete_onboarding(self, data):
+        with store.LOCK:
+            existing_cfg = store.load_settings() or {}
+            revision = existing_cfg.get('revision', 0)
+            base_settings = {
+                'pegawai': existing_cfg.get('pegawai') or dict(generator.DEFAULT_PEGAWAI),
+                'customPresets': existing_cfg.get('customPresets', []),
+                'rencanaPresets': existing_cfg.get('rencanaPresets', []),
+                'autofill': existing_cfg.get('autofill', {'version': 1, 'items': [], 'blocked': []}),
+                'lemburDefaults': existing_cfg.get('lemburDefaults', {}),
+                'onboardingCompleted': True,
+            }
+            if data.get('skip') is True:
+                saved_settings = store.save_settings(base_settings, revision)
+                return {'settings': saved_settings, 'workspace': None, 'skipped': True}
+
+            pegawai = store.profile(data.get('pegawai') if data.get('pegawai') is not None else base_settings['pegawai'])
+            lembur_defs = store.lembur_defaults(
+                data.get('lemburDefaults') if data.get('lemburDefaults') is not None else base_settings['lemburDefaults']
+            )
+            base_settings['pegawai'] = pegawai
+            base_settings['lemburDefaults'] = lembur_defs
+            saved_settings = store.save_settings(base_settings, revision)
+
+            today = date.today()
+            year = data.get('year', today.year)
+            month = data.get('month', today.month)
+            key = store.period(year, month)
+            days = store.weekdays(data.get('weekdays', [1, 4]))
+
+            existing_ws = store.load(key)
+            if existing_ws is None or all(
+                not item.get('rincian_kerja', '').strip() and not item.get('output', '').strip()
+                for item in existing_ws.get('items', [])
+            ):
+                items = generator.generate_schedule_items(year, month, days, pegawai)
+                ws_payload = {
+                    'version': 1,
+                    'year': year,
+                    'month': month,
+                    'weekdays': days,
+                    'items': items,
+                    'pegawai': pegawai,
+                }
+                saved_ws = store.save(key, ws_payload, existing_ws['revision'] if existing_ws else 0)
+            else:
+                updated_ws = dict(existing_ws)
+                updated_ws['pegawai'] = pegawai
+                saved_ws = store.save(key, updated_ws, existing_ws['revision'], checkpoint=True)
+
+            return {'settings': saved_settings, 'workspace': saved_ws, 'skipped': False}
 
     def _send_download(self, data, content_type, filename):
         self.send_response(200)

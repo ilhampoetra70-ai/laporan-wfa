@@ -34,16 +34,16 @@ NAMA_BULAN = {
 }
 
 DEFAULT_PEGAWAI = {
-    "nama": "Muh Ilham S",
+    "nama": "Nama Pegawai",
     "status_pegawai": "PNS",
-    "nip": "200008072025051003",
-    "jabatan": "Penata Kelola Pengawasan Pemilu Ahli Pertama",
-    "unit_kerja": "Sekretariat Bawaslu Kabupaten Tojo Una-Una",
-    "atasan_langsung": "Ibrahim Untu",
-    "jabatan_atasan": "Koordinator Sekretariat",
-    "kota_ttd": "Ampana",
-    "link_dok": "https://drive.google.com/drive/folders/1cWaL9LZSOMn5xi9KZzf0hPz6y6EMdVok?usp=drive_link",
-    "rencana_default": "Terlaksananya pengawasan pemutakhiran Daftar Pemilih Tetap (DPT) berkelanjutan di wilayah pengawasan"
+    "nip": "199001012020011001",
+    "jabatan": "Jabatan Pegawai",
+    "unit_kerja": "Unit Kerja / Instansi",
+    "atasan_langsung": "Nama Atasan Langsung",
+    "jabatan_atasan": "Jabatan Atasan Langsung",
+    "kota_ttd": "Kota",
+    "link_dok": "",
+    "rencana_default": "Terlaksananya kegiatan dan tugas harian sesuai rencana kerja"
 }
 
 

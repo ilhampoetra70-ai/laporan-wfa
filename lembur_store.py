@@ -14,18 +14,18 @@ DEFAULT_PENUTUP = (
 )
 
 DEFAULT_LEMBUR_HEADER = {
-    'instansi_header': 'BAWASLU KABUPATEN TOJO UNA-UNA',
-    'instansi_lengkap': 'Badan Pengawas Pemilihan Umum Kabupaten Tojo Una-Una',
-    'satuan_kerja': 'Bawaslu Provinsi Sulawesi Tengah',
-    'nomor_spkl': '001/SPKL/KU.00.03/ST-12/{month:02d}/{year}',
-    'kota_ttd': 'Ampana',
+    'instansi_header': 'NAMA INSTANSI',
+    'instansi_lengkap': 'Nama Lengkap Instansi / Unit Kerja',
+    'satuan_kerja': 'Nama Satuan Kerja',
+    'nomor_spkl': '001/SPKL/01/{month:02d}/{year}',
+    'kota_ttd': 'Kota',
     'tanggal_penetapan': '',
-    'unit_ttd_baris1': 'BADAN PENGAWAS PEMILIHAN UMUM',
-    'unit_ttd_baris2': 'KABUPATEN TOJO UNA-UNA',
-    'jabatan_atasan': 'KOORDINATOR SEKRETARIAT',
-    'nama_atasan': 'IBRAHIM UNTU, S.E., M.A.P.',
+    'unit_ttd_baris1': 'NAMA INSTANSI',
+    'unit_ttd_baris2': 'UNIT KERJA',
+    'jabatan_atasan': 'JABATAN ATASAN LANGSUNG',
+    'nama_atasan': 'NAMA ATASAN LANGSUNG',
     'status_atasan': 'PNS',
-    'nip_atasan': '19750123 200902 1 001',
+    'nip_atasan': '',
     'paraf_atasan_id': '',
     'nama_pelaksana': generator.DEFAULT_PEGAWAI['nama'],
     'ttd_pelaksana_id': '',
@@ -101,10 +101,11 @@ def _validate_time(value, label):
     return val
 
 
-def default_lembur(year, month, wfa_profile=None):
+def default_lembur(year, month, wfa_profile=None, lembur_defaults=None):
     """Create starter v1 workspace for the given month/year."""
     store.period(year, month)
     prof = wfa_profile if isinstance(wfa_profile, dict) else generator.DEFAULT_PEGAWAI
+    ldef = lembur_defaults if isinstance(lembur_defaults, dict) else {}
     last_day = calendar.monthrange(year, month)[1]
     today = date.today()
     sample_day = min(today.day, last_day) if (today.year == year and today.month == month) else 1
@@ -119,11 +120,30 @@ def default_lembur(year, month, wfa_profile=None):
     if not _SHA256_RE.fullmatch(paraf_id):
         paraf_id = ''
 
+    instansi_lengkap = str(ldef.get('instansi_lengkap') or prof.get('unit_kerja') or DEFAULT_LEMBUR_HEADER['instansi_lengkap']).strip()
+    instansi_header = str(ldef.get('instansi_header') or instansi_lengkap or DEFAULT_LEMBUR_HEADER['instansi_header']).strip().upper()
+    satuan_kerja = str(ldef.get('satuan_kerja') or DEFAULT_LEMBUR_HEADER['satuan_kerja']).strip()
+    unit_baris1 = str(ldef.get('unit_ttd_baris1') or instansi_header or DEFAULT_LEMBUR_HEADER['unit_ttd_baris1']).strip().upper()
+    unit_baris2 = str(ldef.get('unit_ttd_baris2') or kota_ttd or DEFAULT_LEMBUR_HEADER['unit_ttd_baris2']).strip().upper()
+    nama_atasan = str(prof.get('atasan_langsung') or DEFAULT_LEMBUR_HEADER['nama_atasan']).strip()
+    jabatan_atasan = str(prof.get('jabatan_atasan') or DEFAULT_LEMBUR_HEADER['jabatan_atasan']).strip().upper()
+    nip_atasan = str(ldef.get('nip_atasan') or DEFAULT_LEMBUR_HEADER['nip_atasan']).strip()
+    status_atasan = _validate_status_pegawai(ldef.get('status_atasan') or DEFAULT_LEMBUR_HEADER['status_atasan'], 'Status atasan')
+
     header = {
         **DEFAULT_LEMBUR_HEADER,
+        'instansi_header': instansi_header,
+        'instansi_lengkap': instansi_lengkap,
+        'satuan_kerja': satuan_kerja,
         'nomor_spkl': DEFAULT_LEMBUR_HEADER['nomor_spkl'].format(month=month, year=year),
         'kota_ttd': kota_ttd,
         'tanggal_penetapan': f'{year:04d}-{month:02d}-01',
+        'unit_ttd_baris1': unit_baris1,
+        'unit_ttd_baris2': unit_baris2,
+        'jabatan_atasan': jabatan_atasan,
+        'nama_atasan': nama_atasan,
+        'status_atasan': status_atasan,
+        'nip_atasan': nip_atasan,
         'paraf_atasan_id': paraf_id,
         'nama_pelaksana': nama_pelaksana,
         'ttd_pelaksana_id': '',

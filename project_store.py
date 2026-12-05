@@ -195,6 +195,23 @@ def save(key, value, expected_revision, checkpoint=False):
         return clean
 
 
+def lembur_defaults(value):
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise ValueError('Pengaturan bawaan lembur tidak valid.')
+    clean = {}
+    for key in ('instansi_header', 'instansi_lengkap', 'satuan_kerja', 'unit_ttd_baris1', 'unit_ttd_baris2', 'nip_atasan'):
+        if key in value and value[key] is not None:
+            clean[key] = text(str(value[key]), f'Lembur {key}', 300).strip()
+    if 'status_atasan' in value and value['status_atasan'] is not None:
+        status_val = str(value['status_atasan'] or 'PNS').strip().upper()
+        if status_val not in ('PNS', 'PPPK'):
+            raise ValueError('Status kepegawaian atasan harus PNS atau PPPK.')
+        clean['status_atasan'] = status_val
+    return clean
+
+
 def settings(value):
     if not isinstance(value, dict):
         raise ValueError('Pengaturan tidak valid.')
@@ -214,6 +231,10 @@ def settings(value):
         entries.append({'id': text(item.get('id'), 'Identitas saran', 100), 'field': item['field'], 'text': text(item.get('text'), 'Teks saran'), 'enabled': item.get('enabled') is not False, 'source': text(item.get('source', 'manual'), 'Sumber saran', 100)})
     clean['autofill'] = {'version': 1, 'enabled': auto.get('enabled') is not False, 'learn': auto.get('learn') is not False,
                          'items': entries, 'blocked': [text(x, 'Saran diabaikan') for x in auto['blocked']]}
+    if 'onboardingCompleted' in value:
+        clean['onboardingCompleted'] = bool(value.get('onboardingCompleted'))
+    if 'lemburDefaults' in value and value['lemburDefaults'] is not None:
+        clean['lemburDefaults'] = lembur_defaults(value['lemburDefaults'])
     return clean
 
 
@@ -223,7 +244,24 @@ def _invalid():
 
 def load_settings():
     with LOCK:
-        return read_json(ROOT / 'settings.json')
+        data = read_json(ROOT / 'settings.json')
+        if isinstance(data, dict) and 'onboardingCompleted' not in data:
+            data['onboardingCompleted'] = True
+        return data
+
+
+def onboarding_disabled():
+    return os.environ.get('WFA_DISABLE_ONBOARDING', '').strip().lower() in {'1', 'true', 'yes', 'on'}
+
+
+def needs_onboarding():
+    if onboarding_disabled():
+        return False
+    with LOCK:
+        config = load_settings()
+        if config is not None:
+            return not bool(config.get('onboardingCompleted', True))
+        return len(list_workspaces()) == 0
 
 
 def save_settings(value, expected_revision):

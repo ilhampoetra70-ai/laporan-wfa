@@ -45,6 +45,7 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: |
           python -m unittest tests/updater_tests.py -v
+          python -m unittest tests/onboarding_tests.py -v
           python scripts/check-workspaces.py
           python scripts/check-portable-bridge.py
           python scripts/check-launcher.py

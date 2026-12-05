@@ -6,6 +6,7 @@ let diskGeneration = 0, settingsGeneration = 0, diskTimer, settingsTimer;
 let diskSavePromise = null, settingsSavePromise = null, diskError = '', settingsError = '';
 let defaultProfile = {}, startupSettings = null;
 let startupPending = null;
+let onboardingCompleted = false, lemburDefaults = {};
 const EDITOR_FIELD_IDS = { rencana_kerja: 'edit-rencana', rincian_kerja: 'edit-rincian', output: 'edit-output' };
 
 function activePeriod() { return `${appState.year}-${String(appState.month).padStart(2, '0')}`; }
@@ -79,7 +80,7 @@ async function flushWorkspace() {
   return diskSavePromise;
 }
 function settingsSnapshot() {
-  return { pegawai: defaultProfile, customPresets: appState.customPresets, rencanaPresets: appState.rencanaPresets, autofill: autofillState };
+  return { pegawai: defaultProfile, customPresets: appState.customPresets, rencanaPresets: appState.rencanaPresets, autofill: autofillState, onboardingCompleted, lemburDefaults };
 }
 async function flushSettings() {
   clearTimeout(settingsTimer);
@@ -117,6 +118,8 @@ async function loadWorkspaceStartup() {
   const legacySettings = { pegawai: readStorage('wfa_pegawai', legacy?.pegawai || {}), customPresets: readStorage('wfa_custom_presets', []), rencanaPresets: readStorage(RENCANA_PRESETS_KEY, []), autofill: readStorage(AUTOFILL_KEY, null), session: readStorage('wfa_last_session_v1', null) };
   startupSettings = await fetchJSON('/api/settings');
   settingsRevision = startupSettings.revision || 0; settingsConflict = false; settingsError = '';
+  onboardingCompleted = Boolean(startupSettings.onboardingCompleted);
+  lemburDefaults = startupSettings.lemburDefaults || {};
   if (settingsRevision) {
     defaultProfile = startupSettings.pegawai;
     appState.customPresets = startupSettings.customPresets;
@@ -165,6 +168,7 @@ async function finishWorkspaceStartup(data) {
   if (!settingsRevision) { settingsDirty = true; settingsGeneration++; }
   await flushAllDiskChanges();
   await refreshPeriodLibrary();
+  if (typeof window.maybeShowOnboardingWizard === 'function') window.maybeShowOnboardingWizard(startupSettings);
   fetchJSON('/api/health').then(health => {
     $('renderer-status').textContent = health.renderer.word_installed ? 'PDF dan pratinjau memakai Word di laptop ini.' : 'Word belum terdeteksi. Unduhan DOCX tetap tersedia; PDF dan pratinjau memerlukan Word.';
   }).catch(() => { $('renderer-status').textContent = 'Status Word belum dapat diperiksa. Unduhan DOCX tetap tersedia.'; });

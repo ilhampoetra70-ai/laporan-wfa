@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#b42332">
-  <title>Laporan Kinerja WFA v1.0.0 — Bawaslu Tojo Una-Una</title>
+  <title>Laporan Kinerja WFA v1.1.0 — Bawaslu Tojo Una-Una</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%23b42332'/%3E%3Cpath d='m9 12 5 17 6-12 6 12 5-17' fill='none' stroke='white' stroke-width='3' stroke-linejoin='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="style.css">
   <script src="app.js" defer></script>
@@ -16,6 +16,7 @@
   <script src="paraf.js" defer></script>
   <script src="lembur.js" defer></script>
   <script src="updater.js" defer></script>
+  <script src="onboarding.js" defer></script>
 </head>
 <body>
   <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -57,7 +58,7 @@
       <button type="button" class="btn btn-outline-secondary btn-sm btn-update-nav" id="btn-open-update-dialog" aria-label="Pembaruan aplikasi">
         <svg class="icon icon-small" aria-hidden="true"><use href="#i-refresh"/></svg>
         <span>Pembaruan</span>
-        <span class="update-version-pill" id="header-version-label">v1.0.0</span>
+        <span class="update-version-pill" id="header-version-label">v1.1.0</span>
         <span class="update-dot" id="update-badge-dot" hidden aria-hidden="true"></span>
       </button>
       <span class="local-indicator"><span class="status-dot"></span> Ruang kerja lokal</span>
@@ -484,10 +485,22 @@
           <div class="settings-row">
             <div>
               <h2 id="settings-update-title">Pembaruan aplikasi</h2>
-              <p id="settings-version-summary">Versi terpasang v1.0.0 · Periksa rilis terbaru atau pasang paket pembaruan ZIP secara aman.</p>
+              <p id="settings-version-summary">Versi terpasang v1.1.0 · Periksa rilis terbaru atau pasang paket pembaruan ZIP secara aman.</p>
             </div>
             <div class="settings-actions">
               <button type="button" id="btn-settings-open-update" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-refresh"/></svg> Buka pembaruan</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="settings-card" aria-labelledby="settings-onboarding-title">
+          <div class="settings-row">
+            <div>
+              <h2 id="settings-onboarding-title">Panduan pengaturan awal profil</h2>
+              <p>Jalankan kembali panduan 3 langkah untuk mengisi identitas pegawai, atasan, kop instansi, dan jadwal WFA awal.</p>
+            </div>
+            <div class="settings-actions">
+              <button type="button" id="btn-open-onboarding-wizard" class="btn btn-outline-secondary"><svg class="icon"><use href="#i-user"/></svg> Jalankan wizard profil</button>
             </div>
           </div>
         </section>
@@ -895,6 +908,140 @@
         </details>
       </div>
     </div>
+  </dialog>
+  <dialog id="modal-onboarding-wizard" class="modal-backdrop" aria-labelledby="onboarding-title">
+    <form id="form-onboarding-wizard" class="modal-dialog onboarding-dialog" novalidate>
+      <header class="modal-header">
+        <div>
+          <h2 id="onboarding-title">Pengaturan awal aplikasi</h2>
+          <p id="onboarding-subtitle">Lengkapi profil Anda sekali saja sebelum mulai menyusun laporan WFA dan lembur.</p>
+        </div>
+        <button type="button" class="btn btn-icon" id="btn-close-onboarding-modal" aria-label="Tutup panduan awal"><svg class="icon"><use href="#i-close"/></svg></button>
+      </header>
+      <div class="onboarding-stepper" role="tablist" aria-label="Tahapan pengaturan awal">
+        <span class="onboarding-step-pill active" id="onb-step-pill-1">1. Identitas pegawai</span>
+        <span class="onboarding-step-pill" id="onb-step-pill-2">2. Atasan &amp; instansi</span>
+        <span class="onboarding-step-pill" id="onb-step-pill-3">3. Jadwal &amp; selesai</span>
+      </div>
+      <div class="modal-body editor-body onboarding-body">
+        <section id="onb-step-1" class="onboarding-step-panel">
+          <div class="onboarding-import-bar">
+            <div>
+              <strong>Pindah dari komputer lama?</strong>
+              <p>Langsung pulihkan seluruh laporan, foto, dan profil dari berkas cadangan <code>.zip</code>.</p>
+            </div>
+            <button type="button" id="btn-onb-import-backup" class="btn btn-outline-secondary btn-sm"><svg class="icon icon-small"><use href="#i-folder"/></svg> Impor cadangan (.zip)</button>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="onb-nama">Nama lengkap</label>
+              <input id="onb-nama" class="form-control" placeholder="Contoh: Budi Santoso, S.Kom" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+              <label for="onb-status">Status kepegawaian</label>
+              <select id="onb-status" class="form-control">
+                <option value="PNS">ASN PNS (NIP)</option>
+                <option value="PPPK">ASN PPPK (NIPPPK)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="onb-nip" id="onb-nip-label">NIP</label>
+              <input id="onb-nip" class="form-control" inputmode="numeric" placeholder="Contoh: 199505102022031001" required>
+            </div>
+            <div class="form-group">
+              <label for="onb-jabatan">Jabatan</label>
+              <input id="onb-jabatan" class="form-control" placeholder="Contoh: Penata Kelola Pengawasan Pemilu" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="onb-unit">Unit kerja</label>
+            <input id="onb-unit" class="form-control" placeholder="Contoh: Sekretariat Bawaslu Kabupaten ..." required>
+          </div>
+        </section>
+
+        <section id="onb-step-2" class="onboarding-step-panel" hidden>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="onb-atasan">Nama atasan langsung</label>
+              <input id="onb-atasan" class="form-control" placeholder="Contoh: Nama Pejabat Penilai" required>
+            </div>
+            <div class="form-group">
+              <label for="onb-jabatan-atasan">Jabatan atasan langsung</label>
+              <input id="onb-jabatan-atasan" class="form-control" placeholder="Contoh: Koordinator Sekretariat" required>
+            </div>
+            <div class="form-group">
+              <label for="onb-nip-atasan">NIP atasan <span class="optional">(opsional, untuk Dokumen Lembur)</span></label>
+              <input id="onb-nip-atasan" class="form-control" placeholder="Contoh: 19780101 200501 1 001">
+            </div>
+            <div class="form-group">
+              <label for="onb-kota">Kota penandatanganan</label>
+              <input id="onb-kota" class="form-control" placeholder="Contoh: Ampana" required>
+            </div>
+          </div>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="onb-instansi">Nama instansi / kop dokumen <span class="optional">(opsional)</span></label>
+              <input id="onb-instansi" class="form-control" placeholder="Dipakai pada kop SPKL &amp; Daftar Hadir Lembur">
+            </div>
+            <div class="form-group">
+              <label for="onb-link">Tautan dokumentasi umum <span class="optional">(opsional)</span></label>
+              <input type="url" id="onb-link" class="form-control" placeholder="https://drive.google.com/…">
+            </div>
+          </div>
+          <div class="paraf-settings">
+            <label for="onb-paraf-file">Gambar paraf atasan <span class="optional">(opsional)</span></label>
+            <input type="hidden" id="onb-paraf-id">
+            <input type="file" id="onb-paraf-file" class="form-control" accept="image/jpeg,image/png,image/webp">
+            <div class="paraf-preview-row">
+              <div id="onb-paraf-preview" class="paraf-preview" hidden><img id="onb-paraf-image" alt="Pratinjau paraf atasan"></div>
+              <span id="onb-paraf-empty" class="form-help">Belum ada gambar paraf (dapat ditambah nanti di tab Pegawai &amp; atasan).</span>
+              <button type="button" id="btn-onb-remove-paraf" class="btn btn-outline-danger btn-sm" hidden><svg class="icon icon-small"><use href="#i-trash"/></svg> Hapus paraf</button>
+            </div>
+          </div>
+        </section>
+
+        <section id="onb-step-3" class="onboarding-step-panel" hidden>
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="onb-bulan">Bulan laporan awal</label>
+              <select id="onb-bulan" class="form-control">
+                <option value="1">Januari</option><option value="2">Februari</option><option value="3">Maret</option><option value="4">April</option>
+                <option value="5">Mei</option><option value="6">Juni</option><option value="7">Juli</option><option value="8">Agustus</option>
+                <option value="9">September</option><option value="10">Oktober</option><option value="11">November</option><option value="12">Desember</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="onb-tahun">Tahun</label>
+              <input type="number" id="onb-tahun" class="form-control" min="2024" max="2035" value="2026" required>
+            </div>
+          </div>
+          <fieldset class="weekday-fieldset">
+            <legend>Hari WFA setiap minggu</legend>
+            <div class="days-chips-wrapper">
+              <label class="day-checkbox-label"><input type="checkbox" name="onb-day" value="0"> Senin</label>
+              <label class="day-checkbox-label"><input type="checkbox" name="onb-day" value="1" checked> Selasa</label>
+              <label class="day-checkbox-label"><input type="checkbox" name="onb-day" value="2"> Rabu</label>
+              <label class="day-checkbox-label"><input type="checkbox" name="onb-day" value="3"> Kamis</label>
+              <label class="day-checkbox-label"><input type="checkbox" name="onb-day" value="4" checked> Jumat</label>
+              <label class="day-checkbox-label"><input type="checkbox" name="onb-day" value="5"> Sabtu</label>
+              <label class="day-checkbox-label"><input type="checkbox" name="onb-day" value="6"> Minggu</label>
+            </div>
+          </fieldset>
+          <p class="schedule-projection" id="onb-projection" role="status"></p>
+          <div id="onb-summary" class="onboarding-summary-card"></div>
+        </section>
+
+        <p id="onboarding-error" class="field-error" role="alert" hidden></p>
+      </div>
+      <footer class="modal-footer">
+        <button type="button" id="btn-onb-skip" class="btn btn-text">Isi nanti</button>
+        <div class="onboarding-nav-actions">
+          <button type="button" id="btn-onb-prev" class="btn btn-outline-secondary" hidden>Kembali</button>
+          <button type="button" id="btn-onb-next" class="btn btn-primary">Lanjut</button>
+          <button type="submit" id="btn-onb-finish" class="btn btn-primary" hidden><svg class="icon"><use href="#i-check"/></svg> Simpan &amp; Mulai</button>
+        </div>
+      </footer>
+    </form>
   </dialog>
   <div class="toast-container" id="toast-container" aria-live="polite" aria-atomic="false"></div>
 </body>

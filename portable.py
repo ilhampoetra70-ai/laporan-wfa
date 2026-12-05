@@ -289,6 +289,8 @@ def main():
     opts = arguments()
     if os.name != 'nt':
         raise RuntimeError('Paket desktop ini dibuat untuk Windows x64.')
+    if opts.test_mode:
+        os.environ.setdefault('WFA_DISABLE_ONBOARDING', '1')
     data, exports = prepare_paths()
     port = opts.port if opts.port is not None else read_json(data / 'desktop-port.json').get('port', 8765)
     if type(port) is not int or not 0 <= port <= 65535:

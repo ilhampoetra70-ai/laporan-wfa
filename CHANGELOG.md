@@ -7,6 +7,19 @@ dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-05
+
+### Added
+- **Wizard Pengaturan Awal Profil (3 Langkah)** untuk pengguna baru (`web/onboarding.js` & `POST /api/onboarding/complete`):
+  - Langkah 1: Pengisian identitas pegawai (`Nama`, `PNS/PPPK`, `NIP/NIPPPK`, `Jabatan`, `Unit kerja`) plus tombol pintas **Impor cadangan (.zip)** untuk pindahan dari komputer lain.
+  - Langkah 2: Pengisian atasan langsung, NIP atasan, kota penandatanganan, kop instansi (otomatis mengisi default **Dokumen Lembur**), tautan dokumentasi, dan unggah paraf atasan.
+  - Langkah 3: Pemilihan bulan/tahun awal, hari WFA mingguan, dan ringkasan profil sebelum memulai.
+- Tombol **Jalankan wizard profil** pada menu **Pengaturan** untuk mengulang panduan kapan saja.
+
+### Changed
+- Membersihkan nilai bawaan pribadi pada `DEFAULT_PEGAWAI` dan `DEFAULT_LEMBUR_HEADER` menjadi placeholder generik yang aman untuk distribusi publik.
+- Pengguna lama dari `v1.0.0` (yang sudah memiliki `data/settings.json` atau laporan tersimpan) tidak terganggu oleh popup wizard saat memperbarui ke `v1.1.0`.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added

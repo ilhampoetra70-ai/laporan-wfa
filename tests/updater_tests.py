@@ -117,11 +117,12 @@ class UpdaterTestSuite(unittest.TestCase):
         self.assertIn("StringStruct('OriginalFilename', 'Laporan WFA.exe')", vi_text)
 
     def test_02_changelog_extraction_and_bump(self):
-        notes = updater.extract_changelog_section(ROOT / "CHANGELOG.md", "1.0.0")
-        self.assertIn("### Added", notes)
-        self.assertIn("app_updater.py", notes)
+        current_notes = updater.extract_changelog_section(ROOT / "CHANGELOG.md", app_version.APP_VERSION)
+        self.assertIn("### Added", current_notes)
         latest = updater.extract_changelog_section(ROOT / "CHANGELOG.md")
-        self.assertEqual(latest, notes)
+        self.assertEqual(latest, current_notes)
+        v100_notes = updater.extract_changelog_section(ROOT / "CHANGELOG.md", "1.0.0")
+        self.assertIn("app_updater.py", v100_notes)
 
         copy_root = self.tmp_path / "repo"
         copy_root.mkdir()
