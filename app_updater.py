@@ -822,12 +822,15 @@ def build_swap_script(
     relaunch_exe: str = "",
     relaunch_args: list[str] | None = None,
     protected_names: frozenset[str] | set[str] | None = None,
+    log_path: Path | str | None = None,
 ) -> str:
     """Generate a self-contained PowerShell script for atomic swap, backup, and rollback."""
     target_str = str(Path(target_dir).resolve())
     staging_str = str(Path(staging_dir).resolve())
     backup_str = str(Path(backup_root).resolve())
-    receipt_str = str(Path(receipt_path).resolve())
+    receipt_obj = Path(receipt_path).resolve()
+    receipt_str = str(receipt_obj)
+    log_str = str(Path(log_path).resolve()) if log_path is not None else str(receipt_obj.parent / "logs" / "updater-swap.log")
     entry = entry_point or expected_entry_point(install_mode)
     prot = sorted({name.lower() for name in (protected_names or PROTECTED_NAMES)})
     prot_array = ", ".join(_ps_quote(name) for name in prot)
@@ -840,6 +843,7 @@ $TargetDir = {_ps_quote(target_str)}
 $StagingDir = {_ps_quote(staging_str)}
 $BackupRoot = {_ps_quote(backup_str)}
 $ReceiptPath = {_ps_quote(receipt_str)}
+$LogPath = {_ps_quote(log_str)}
 $InstallMode = {_ps_quote(install_mode)}
 $FromVersion = {_ps_quote(from_version)}
 $ToVersion = {_ps_quote(to_version)}
@@ -847,6 +851,18 @@ $EntryPoint = {_ps_quote(entry)}
 $RelaunchExe = {_ps_quote(relaunch_exe)}
 $RelaunchArgs = @({args_array})
 $Protected = @({prot_array})
+
+function Write-SwapLog {{
+    param([string]$Message)
+    try {{
+        $logParent = Split-Path -Parent $LogPath
+        if (-not (Test-Path -LiteralPath $logParent)) {{
+            New-Item -ItemType Directory -Path $logParent -Force | Out-Null
+        }}
+        $line = "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $Message`r`n"
+        [System.IO.File]::AppendAllText($LogPath, $line, (New-Object System.Text.UTF8Encoding($false)))
+    }} catch {{}}
+}}
 
 function Write-ReceiptJson {{
     param([hashtable]$Payload)
@@ -900,55 +916,88 @@ function Copy-ItemSafe {{
 function Remove-ItemSafe {{
     param([string]$Path)
     $longPath = To-LongPath $Path
-    if (Test-Path -LiteralPath $longPath -PathType Container) {{
+    for ($attempt = 1; $attempt -le 6; $attempt++) {{
         try {{
-            Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
-            return
-        }} catch {{
-            $emptyDir = Join-Path ([System.IO.Path]::GetTempPath()) ("wfa-empty-" + [guid]::NewGuid().ToString('N'))
-            New-Item -ItemType Directory -Path $emptyDir -Force | Out-Null
-            try {{
-                & robocopy.exe $emptyDir $Path /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
-                [System.IO.Directory]::Delete($longPath, $true)
-            }} finally {{
-                Remove-Item -LiteralPath $emptyDir -Force -ErrorAction SilentlyContinue
+            if (Test-Path -LiteralPath $longPath -PathType Container) {{
+                try {{
+                    Remove-Item -LiteralPath $Path -Recurse -Force -ErrorAction Stop
+                    return
+                }} catch {{
+                    $emptyDir = Join-Path ([System.IO.Path]::GetTempPath()) ("wfa-empty-" + [guid]::NewGuid().ToString('N'))
+                    New-Item -ItemType Directory -Path $emptyDir -Force | Out-Null
+                    try {{
+                        & robocopy.exe $emptyDir $Path /MIR /R:1 /W:1 /NFL /NDL /NJH /NJS /NP | Out-Null
+                        [System.IO.Directory]::Delete($longPath, $true)
+                    }} finally {{
+                        Remove-Item -LiteralPath $emptyDir -Force -ErrorAction SilentlyContinue
+                    }}
+                    return
+                }}
+            }} elseif ([System.IO.File]::Exists($longPath)) {{
+                [System.IO.File]::Delete($longPath)
+                return
+            }} else {{
+                return
             }}
+        }} catch {{
+            if ($attempt -eq 6) {{ throw }}
+            Start-Sleep -Milliseconds 500
         }}
-    }} elseif ([System.IO.File]::Exists($longPath)) {{
-        [System.IO.File]::Delete($longPath)
     }}
 }}
 
+Write-SwapLog "Swap dimulai: mode=$InstallMode from=$FromVersion to=$ToVersion parent_pid=$ParentPid"
 if ($ParentPid -gt 0) {{
+    Write-SwapLog "Menunggu proses induk PID=$ParentPid keluar..."
     for ($i = 0; $i -lt 160; $i++) {{
         $proc = Get-Process -Id $ParentPid -ErrorAction SilentlyContinue
         if (-not $proc) {{ break }}
         Start-Sleep -Milliseconds 250
     }}
+    Start-Sleep -Milliseconds 1000
+    Write-SwapLog "Proses induk sudah keluar; lanjut tahap backup."
 }}
 
-if (-not (Test-Path -LiteralPath $BackupRoot)) {{
-    New-Item -ItemType Directory -Path $BackupRoot -Force | Out-Null
-}}
-$Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
-$BackupDir = Join-Path $BackupRoot ("backup-" + $Stamp)
-New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
-
-$StagedItems = @(Get-ChildItem -LiteralPath $StagingDir -Force | Where-Object {{ -not (Is-ProtectedName $_.Name) }})
-$StagedNames = @($StagedItems | ForEach-Object {{ $_.Name.ToLowerInvariant() }})
-$BackedUpNames = @()
-
-# 1. Backup existing non-protected items
-$ExistingItems = @(Get-ChildItem -LiteralPath $TargetDir -Force | Where-Object {{ -not (Is-ProtectedName $_.Name) }})
-foreach ($item in $ExistingItems) {{
-    if ($InstallMode -eq 'portable' -or ($StagedNames -contains $item.Name.ToLowerInvariant())) {{
-        Copy-ItemSafe $item.FullName (Join-Path $BackupDir $item.Name)
-        $BackedUpNames += $item.Name.ToLowerInvariant()
+try {{
+    if (-not (Test-Path -LiteralPath $BackupRoot)) {{
+        New-Item -ItemType Directory -Path $BackupRoot -Force | Out-Null
     }}
+    $Stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+    $BackupDir = Join-Path $BackupRoot ("backup-" + $Stamp)
+    New-Item -ItemType Directory -Path $BackupDir -Force | Out-Null
+
+    $StagedItems = @(Get-ChildItem -LiteralPath $StagingDir -Force | Where-Object {{ -not (Is-ProtectedName $_.Name) }})
+    $StagedNames = @($StagedItems | ForEach-Object {{ $_.Name.ToLowerInvariant() }})
+    $BackedUpNames = @()
+
+    # 1. Backup existing non-protected items
+    Write-SwapLog "Membuat cadangan ke $BackupDir..."
+    $ExistingItems = @(Get-ChildItem -LiteralPath $TargetDir -Force | Where-Object {{ -not (Is-ProtectedName $_.Name) }})
+    foreach ($item in $ExistingItems) {{
+        if ($InstallMode -eq 'portable' -or ($StagedNames -contains $item.Name.ToLowerInvariant())) {{
+            Copy-ItemSafe $item.FullName (Join-Path $BackupDir $item.Name)
+            $BackedUpNames += $item.Name.ToLowerInvariant()
+        }}
+    }}
+}}
+catch {{
+    $ErrMessage = "Gagal tahap backup: $($_.Exception.Message)"
+    Write-SwapLog $ErrMessage
+    Write-ReceiptJson @{{
+        status = 'rolled_back'
+        from_version = $FromVersion
+        to_version = $ToVersion
+        install_mode = $InstallMode
+        error = $ErrMessage
+        backup_dir = $BackupDir
+        updated_at = (Get-Date).ToString('o')
+    }}
+    exit 1
 }}
 
 # 2. Atomic swap with automatic rollback on failure
 try {{
+    Write-SwapLog "Menukar berkas aplikasi ke $TargetDir..."
     if ($InstallMode -eq 'portable') {{
         foreach ($item in $ExistingItems) {{
             Remove-ItemSafe $item.FullName
@@ -966,9 +1015,11 @@ try {{
     if (-not (Test-Path -LiteralPath (To-LongPath $VerifyPath))) {{
         throw "Entry point tidak ditemukan setelah pembaruan: $VerifyPath"
     }}
+    Write-SwapLog "Verifikasi entry point berhasil: $VerifyPath"
 }}
 catch {{
     $ErrMessage = $_.Exception.Message
+    Write-SwapLog "Swap gagal, memulai rollback: $ErrMessage"
     try {{
         # Rollback: remove swapped non-protected items and restore from $BackupDir
         $CurrentNonProtected = @(Get-ChildItem -LiteralPath $TargetDir -Force | Where-Object {{ -not (Is-ProtectedName $_.Name) }})
@@ -981,9 +1032,11 @@ catch {{
         foreach ($item in $BackupItems) {{
             Copy-ItemSafe $item.FullName (Join-Path $TargetDir $item.Name)
         }}
+        Write-SwapLog "Rollback selesai dari $BackupDir"
     }}
     catch {{
         $ErrMessage = "$ErrMessage | Rollback error: $($_.Exception.Message)"
+        Write-SwapLog $ErrMessage
     }}
     Write-ReceiptJson @{{
         status = 'rolled_back'
@@ -1006,6 +1059,7 @@ Write-ReceiptJson @{{
     backup_dir = $BackupDir
     updated_at = (Get-Date).ToString('o')
 }}
+Write-SwapLog "Pembaruan selesai (success) ke v$ToVersion."
 
 # Cleanup old backups (keep latest 3)
 try {{
@@ -1017,6 +1071,7 @@ try {{
 
 # 4. Relaunch application if requested
 if ($RelaunchExe -and (Test-Path -LiteralPath $RelaunchExe)) {{
+    Write-SwapLog "Menjalankan ulang aplikasi: $RelaunchExe"
     if ($RelaunchArgs.Count -gt 0) {{
         Start-Process -FilePath $RelaunchExe -ArgumentList $RelaunchArgs -WorkingDirectory $TargetDir | Out-Null
     }} else {{
@@ -1056,7 +1111,8 @@ def launch_swap_script(
     flags = getattr(subprocess, "CREATE_NO_WINDOW", 0)
     if wait:
         return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout, creationflags=flags)
-    detached = flags | getattr(subprocess, "DETACHED_PROCESS", 0)
+    # Note: CREATE_NO_WINDOW and DETACHED_PROCESS are mutually exclusive in Windows CreateProcess.
+    detached = flags | getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
     return subprocess.Popen(
         cmd,
         stdout=subprocess.DEVNULL,

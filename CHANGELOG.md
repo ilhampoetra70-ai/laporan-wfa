@@ -7,6 +7,12 @@ dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-05
+
+### Fixed
+- Memperbaiki kegagalan senyap pada peluncuran skrip PowerShell *atomic swap* latar belakang (`launch_swap_script`): mengganti kombinasi flag Windows yang saling bertentangan (`CREATE_NO_WINDOW | DETACHED_PROCESS`) menjadi `CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP` agar `apply-update.ps1` benar-benar dieksekusi setelah aplikasi keluar.
+- Menambahkan jeda stabilisasi 1 detik setelah proses utama keluar, percobaan ulang penghapusan berkas terkunci sementara, serta pencatatan log proses swap ke `data/logs/updater-swap.log`.
+
 ## [1.1.1] - 2026-12-05
 
 ### Fixed

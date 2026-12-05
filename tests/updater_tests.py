@@ -10,6 +10,7 @@ import shutil
 import sys
 import tempfile
 import threading
+import time
 import unittest
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
@@ -576,6 +577,46 @@ class UpdaterTestSuite(unittest.TestCase):
         root_long = ("\\\\?\\" + os.path.abspath(str(self.tmp_path))) if os.name == "nt" else str(self.tmp_path)
         shutil.rmtree(root_long, ignore_errors=True)
         self.tmp_path.mkdir(exist_ok=True)
+
+    def test_08_detached_swap_launch_executes_and_writes_receipt(self):
+        app_dir = self.tmp_path / "detached_app"
+        (app_dir / "data").mkdir(parents=True)
+        (app_dir / "Laporan WFA.exe").write_bytes(b"EXE-V1")
+        (app_dir / "data" / "user.json").write_text('{"ok":true}', encoding="utf-8")
+
+        stage_dir = self.tmp_path / "detached_stage"
+        stage_dir.mkdir(parents=True)
+        (stage_dir / "Laporan WFA.exe").write_bytes(b"EXE-V2")
+
+        receipt_path = app_dir / "data" / "update-receipt.json"
+        script = updater.write_swap_script(
+            self.tmp_path / "swap_detached.ps1",
+            updater.build_swap_script(
+                target_dir=app_dir,
+                staging_dir=stage_dir,
+                backup_root=app_dir / "data" / "_bak",
+                receipt_path=receipt_path,
+                install_mode="portable",
+                from_version="1.1.1",
+                to_version="1.1.2",
+                parent_pid=0,
+            ),
+        )
+        proc = updater.launch_swap_script(script, wait=False)
+        deadline = time.monotonic() + 15.0
+        while time.monotonic() < deadline and not receipt_path.is_file():
+            time.sleep(0.2)
+        if proc.poll() is None:
+            proc.wait(timeout=10)
+
+        self.assertTrue(receipt_path.is_file(), "Detached PowerShell swap did not write update-receipt.json")
+        receipt = json.loads(receipt_path.read_text(encoding="utf-8-sig"))
+        self.assertEqual(receipt["status"], "success")
+        self.assertEqual((app_dir / "Laporan WFA.exe").read_bytes(), b"EXE-V2")
+        self.assertEqual((app_dir / "data" / "user.json").read_text(encoding="utf-8"), '{"ok":true}')
+        swap_log = app_dir / "data" / "logs" / "updater-swap.log"
+        self.assertTrue(swap_log.is_file())
+        self.assertIn("Pembaruan selesai (success)", swap_log.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
