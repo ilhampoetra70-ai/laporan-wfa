@@ -3,6 +3,7 @@ import argparse
 from datetime import datetime
 import hashlib
 import importlib.metadata
+import importlib.util
 import json
 import os
 from pathlib import Path
@@ -15,7 +16,17 @@ import venv
 ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
-from packaging.version_info import generate_version_info
+
+
+def _load_generate_version_info():
+    spec = importlib.util.spec_from_file_location("wfa_version_info", ROOT / "packaging" / "version_info.py")
+    module = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(module)
+    return module.generate_version_info
+
+
+generate_version_info = _load_generate_version_info()
 
 ENV = ROOT / '.build' / 'portable-env'
 PYTHON = ENV / 'Scripts' / 'python.exe'
@@ -71,7 +82,8 @@ def main():
     version_file = generate_version_info(build / 'version_info.txt')
     command = [str(PYTHON), '-m', 'PyInstaller', '--noconfirm', '--clean', '--windowed', '--onedir',
                '--name', 'Laporan WFA', '--icon', str(icon_path), '--version-file', str(version_file),
-               '--distpath', str(build / 'dist'), '--workpath', str(build / 'work'), '--specpath', str(build)]
+               '--distpath', str(build / 'dist'), '--workpath', str(build / 'work'), '--specpath', str(build),
+               '--paths', str(ROOT)]
     for source, target in [('web', 'web'), ('scripts/word-export.ps1', 'scripts'), ('radar pemilu.png', '.'), ('CHANGELOG.md', '.'), ('PORTABLE.md', '.')]:
         command += ['--add-data', str(ROOT / source) + os.pathsep + target]
     # Evergreen is the chosen renderer. Other GUI backends and developer tools are not app features.
@@ -81,7 +93,7 @@ def main():
     print('BUILD', build, flush=True)
     print('FREEZING; log:', log_path, flush=True)
     with log_path.open('w', encoding='utf-8') as log:
-        result = subprocess.run(command, cwd=ROOT, stdout=log, stderr=subprocess.STDOUT)
+        result = subprocess.run(command, cwd=build, stdout=log, stderr=subprocess.STDOUT)
     if result.returncode:
         print(log_path.read_text(encoding='utf-8')[-8000:])
         raise RuntimeError('Build gagal; lihat ' + str(log_path))

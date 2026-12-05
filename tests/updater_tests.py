@@ -1,6 +1,7 @@
 """Comprehensive tests for versioning, changelog, updater security, PowerShell swap/rollback, and offscreen UI."""
 import hashlib
 from http.server import BaseHTTPRequestHandler, HTTPServer
+import importlib.util
 import io
 import json
 import os
@@ -21,10 +22,19 @@ if str(ROOT) not in sys.path:
 os.environ["APP_DISABLE_AUTO_UPDATE_CHECK"] = "1"
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+
+def _load_local(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(mod)
+    return mod
+
+
 import app_updater as updater
 import app_version
-from packaging import rilis_versi
-from packaging.version_info import build_version_info_text
+rilis_versi = _load_local("wfa_rilis_versi", ROOT / "packaging" / "rilis_versi.py")
+build_version_info_text = _load_local("wfa_version_info", ROOT / "packaging" / "version_info.py").build_version_info_text
 import server
 import update_dialog
 

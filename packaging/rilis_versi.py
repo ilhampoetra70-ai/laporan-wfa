@@ -27,7 +27,18 @@ from app_version import (
     format_version_label,
     normalize_version,
 )
-from packaging.version_info import generate_version_info
+
+
+def _load_version_info_module():
+    path = Path(__file__).resolve().parent / "version_info.py"
+    spec = importlib.util.spec_from_file_location("wfa_version_info", path)
+    module = importlib.util.module_from_spec(spec)
+    assert spec and spec.loader
+    spec.loader.exec_module(module)
+    return module
+
+
+generate_version_info = _load_version_info_module().generate_version_info
 
 _APP_VER_RE = re.compile(r'(APP_VERSION\s*=\s*)["\'][^"\']+["\']')
 _REL_DATE_RE = re.compile(r'(RELEASE_DATE\s*=\s*)["\'][^"\']+["\']')
@@ -256,6 +267,8 @@ def build_portable_zip(
             str(build_dir / "work"),
             "--specpath",
             str(build_dir),
+            "--paths",
+            str(root),
         ]
         for source, target in [
             ("web", "web"),
@@ -271,7 +284,7 @@ def build_portable_zip(
 
         log_path = build_dir / "pyinstaller.log"
         with log_path.open("w", encoding="utf-8") as log:
-            proc = subprocess.run(cmd, cwd=root, stdout=log, stderr=subprocess.STDOUT)
+            proc = subprocess.run(cmd, cwd=build_dir, stdout=log, stderr=subprocess.STDOUT)
         if proc.returncode != 0:
             tail = log_path.read_text(encoding="utf-8", errors="replace")[-6000:]
             raise RuntimeError(f"PyInstaller build gagal (kode {proc.returncode}):\n{tail}")
