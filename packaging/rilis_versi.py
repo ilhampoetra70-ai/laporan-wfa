@@ -23,10 +23,12 @@ from app_version import (
     APP_NAME,
     APP_VERSION,
     DEFAULT_UPDATE_REPO,
+    PORTABLE_EXE_NAME,
     bump_version,
     format_version_label,
     normalize_version,
 )
+from portable import NETFX_EXE_CONFIG_XML
 
 
 def _load_version_info_module():
@@ -219,6 +221,15 @@ def _resolve_build_python(root: Path, no_install: bool = False) -> Path:
     return env_python
 
 
+def write_portable_exe_config(app_dir: Path, exe_name: str = PORTABLE_EXE_NAME) -> Path:
+    """Write <exe>.config with loadFromRemoteSources so MOTW-tagged releases load pythonnet cleanly."""
+    app_dir = Path(app_dir)
+    app_dir.mkdir(parents=True, exist_ok=True)
+    target = app_dir / (exe_name + ".config")
+    target.write_text(NETFX_EXE_CONFIG_XML, encoding="utf-8")
+    return target
+
+
 def build_portable_zip(
     root: Path,
     version: str,
@@ -290,6 +301,7 @@ def build_portable_zip(
             raise RuntimeError(f"PyInstaller build gagal (kode {proc.returncode}):\n{tail}")
 
         app_dir = build_dir / "dist" / "Laporan WFA"
+        write_portable_exe_config(app_dir)
         shutil.copy2(root / "PORTABLE.md", app_dir / "PORTABLE.md")
         shutil.copy2(root / "CHANGELOG.md", app_dir / "CHANGELOG.md")
         build_script = root / "scripts" / "build-portable.py"
@@ -375,7 +387,9 @@ def generate_latest_manifest(
 
 def run_tests(root: Path) -> None:
     env = {**os.environ, "APP_DISABLE_AUTO_UPDATE_CHECK": "1", "QT_QPA_PLATFORM": "offscreen"}
+    subprocess.run([sys.executable, "-m", "unittest", "tests/portable_runtime_tests.py", "-v"], cwd=root, env=env, check=True)
     subprocess.run([sys.executable, "-m", "unittest", "tests/updater_tests.py", "-v"], cwd=root, env=env, check=True)
+    subprocess.run([sys.executable, "-m", "unittest", "tests/onboarding_tests.py", "-v"], cwd=root, env=env, check=True)
     subprocess.run([sys.executable, "scripts/check-workspaces.py"], cwd=root, env=env, check=True)
     subprocess.run([sys.executable, "scripts/check-portable-bridge.py"], cwd=root, env=env, check=True)
     subprocess.run([sys.executable, "scripts/check-launcher.py"], cwd=root, env=env, check=True)

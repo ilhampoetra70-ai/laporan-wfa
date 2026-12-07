@@ -7,6 +7,14 @@ dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-07
+
+### Fixed
+- Memperbaiki galat `Failed to resolve Python.Runtime.Loader.Initialize` saat aplikasi Portable diunduh dan diekstrak di komputer Windows lain (blokir *Mark of the Web* pada `.NET Framework`):
+  - Menyertakan berkas `Laporan WFA.exe.config` (`<loadFromRemoteSources enabled="true" />`) di sebelah `Laporan WFA.exe` pada setiap paket Portable.
+  - Menghapus atribut `Zone.Identifier` (*Mark of the Web*) secara otomatis pada berkas `.dll`, `.pyd`, `.exe`, dan `.config` sebelum inisialisasi `pythonnet` / WebView2.
+  - Menambahkan pemeriksaan awal ketersediaan `.NET Framework 4.6.2+` dan pesan diagnostik bahasa Indonesia yang jelas apabila runtime gagal dimuat.
+
 ## [1.2.0] - 2026-12-05
 
 ### Added

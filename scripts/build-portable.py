@@ -26,6 +26,9 @@ def _load_generate_version_info():
     return module.generate_version_info
 
 
+from app_version import PORTABLE_EXE_NAME
+from portable import NETFX_EXE_CONFIG_XML
+
 generate_version_info = _load_generate_version_info()
 
 ENV = ROOT / '.build' / 'portable-env'
@@ -102,6 +105,7 @@ def main():
                             capture_output=True, text=True, encoding='utf-8', check=True)
     versions = json.loads(result.stdout)
     (app / 'build-info.json').write_text(json.dumps({'python': sys.version, 'architecture': 'windows-x64', 'renderer': 'WebView2 Evergreen', 'packages': versions}, indent=2), encoding='utf-8')
+    (app / (PORTABLE_EXE_NAME + '.config')).write_text(NETFX_EXE_CONFIG_XML, encoding='utf-8')
     shutil.copy2(ROOT / 'PORTABLE.md', app / 'PORTABLE.md')
     files = {str(p.relative_to(app)).replace('\\', '/'): hashlib.sha256(p.read_bytes()).hexdigest() for p in app.rglob('*') if p.is_file()}
     (app / 'manifest.json').write_text(json.dumps({'files': files}, indent=2), encoding='utf-8')

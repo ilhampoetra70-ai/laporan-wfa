@@ -24,6 +24,15 @@ TITLE = f'{APP_NAME} {format_version_label()}'
 RESOURCE_ROOT = Path(__file__).resolve().parent
 APP_HOME = Path(sys.executable).resolve().parent if getattr(sys, 'frozen', False) else RESOURCE_ROOT
 LOG = logging.getLogger('wfa')
+NETFX_EXE_CONFIG_XML = (
+    '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<configuration>\n'
+    '  <runtime>\n'
+    '    <loadFromRemoteSources enabled="true" />\n'
+    '  </runtime>\n'
+    '</configuration>\n'
+)
+_MOTW_SUFFIXES = ('.dll', '.pyd', '.exe', '.config')
 
 
 def arguments():
@@ -83,6 +92,109 @@ def evergreen_version():
         except OSError:
             pass
     raise RuntimeError('WebView2 Evergreen belum tersedia. Pasang runtime dari https://developer.microsoft.com/microsoft-edge/webview2/ lalu buka aplikasi kembali. Data laporan tetap disimpan.')
+
+
+def _win_long_path(path):
+    raw = str(path)
+    if os.name != 'nt':
+        return raw
+    resolved = os.path.abspath(raw)
+    if resolved.startswith('\\\\?\\'):
+        return resolved
+    if resolved.startswith('\\\\'):
+        return '\\\\?\\UNC\\' + resolved[2:]
+    return '\\\\?\\' + resolved
+
+
+def netfx_version():
+    """Verify .NET Framework 4.6.2+ is installed on Windows before initializing pythonnet."""
+    import winreg
+    key_path = r'SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full'
+    try:
+        with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, key_path) as key:
+            release, _ = winreg.QueryValueEx(key, 'Release')
+            release_int = int(release)
+    except (OSError, ValueError, TypeError):
+        release_int = 0
+    if release_int < 394802:
+        raise RuntimeError(
+            'Microsoft .NET Framework 4.8 (minimal 4.6.2) belum terpasang di Windows ini. '
+            'Unduh dan pasang .NET Framework 4.8 Runtime dari '
+            'https://dotnet.microsoft.com/download/dotnet-framework/net48 lalu buka aplikasi kembali.'
+        )
+    return release_int
+
+
+def ensure_exe_config(executable_path=None):
+    """Ensure <exe>.config enables .NET loadFromRemoteSources beside the frozen EXE."""
+    if os.name != 'nt':
+        return None
+    if executable_path is None:
+        if not getattr(sys, 'frozen', False):
+            return None
+        exe = Path(sys.executable).resolve()
+    else:
+        exe = Path(executable_path).resolve()
+    target = exe.parent / (exe.name + '.config')
+    if target.is_file():
+        return target
+    try:
+        target.write_text(NETFX_EXE_CONFIG_XML, encoding='utf-8')
+        LOG.info('Created .NET runtime config: %s', target)
+        return target
+    except OSError:
+        LOG.warning('Could not write .NET runtime config at %s', target)
+        return None
+
+
+def unblock_mark_of_the_web(*roots):
+    """Strip Windows Mark-of-the-Web Zone.Identifier streams from runtime binaries."""
+    if os.name != 'nt':
+        return 0
+    seen = set()
+    removed = 0
+    for root in roots:
+        if root is None:
+            continue
+        try:
+            resolved = Path(root).resolve()
+        except OSError:
+            continue
+        key = os.path.normcase(str(resolved))
+        if key in seen or not resolved.is_dir():
+            continue
+        seen.add(key)
+        for current, _, files in os.walk(resolved):
+            for name in files:
+                if not name.lower().endswith(_MOTW_SUFFIXES):
+                    continue
+                ads = _win_long_path(os.path.join(current, name)) + ':Zone.Identifier'
+                try:
+                    os.remove(ads)
+                    removed += 1
+                except OSError:
+                    pass
+    if removed:
+        LOG.info('Unblocked %d file(s) with Windows Mark of the Web', removed)
+    return removed
+
+
+def format_startup_error(error):
+    text = str(error)
+    markers = ('Python.Runtime.Loader', 'Python.Runtime.dll', 'clr_loader', 'Failed to create a .NET runtime')
+    if any(marker in text for marker in markers):
+        return (
+            'Gagal memuat runtime .NET / Python Loader saat membuka aplikasi.\n\n'
+            'Penyebab umum pada komputer baru:\n'
+            '1. Berkas hasil unduhan masih diblokir Windows (Mark of the Web).\n'
+            '   Pastikan berkas "Laporan WFA.exe.config" berada di folder yang sama dengan "Laporan WFA.exe", '
+            'atau klik kanan berkas ZIP/EXE -> Properties -> centang Unblock lalu ekstrak ulang '
+            '(atau jalankan di PowerShell: Get-ChildItem -Recurse | Unblock-File).\n'
+            '2. Microsoft .NET Framework 4.8 belum terpasang atau bermasalah.\n\n'
+            f'Detail teknis: {text}\n\n'
+            'Periksa folder data/logs/desktop.log atau baca PORTABLE.md. Tidak ada data yang dipindahkan otomatis.'
+        )
+    return text + '\n\nPeriksa folder data/logs atau baca PORTABLE.md. Tidak ada data yang dipindahkan otomatis.'
 
 
 class SingleInstance:
@@ -306,6 +418,9 @@ def main():
             instance.focus_existing()
             return
         runtime = evergreen_version()
+        netfx_version()
+        ensure_exe_config()
+        unblock_mark_of_the_web(APP_HOME, RESOURCE_ROOT)
         os.environ.setdefault('PYTHONNET_RUNTIME', 'netfx')
         import webview
         webview.settings['ALLOW_DOWNLOADS'] = True
@@ -340,7 +455,7 @@ if __name__ == '__main__':
         main()
     except Exception as error:
         LOG.exception('Portable startup failed')
-        message = str(error) + '\n\nPeriksa folder data/logs atau baca PORTABLE.md. Tidak ada data yang dipindahkan otomatis.'
+        message = format_startup_error(error)
         if '--test-mode' not in sys.argv and os.name == 'nt':
             ctypes.windll.user32.MessageBoxW(None, message, TITLE, 0x10)
         else:
