@@ -186,9 +186,11 @@ async function activateWorkspace(data, force = false) {
 }
 async function refreshPeriodLibrary() {
   const data = await fetchJSON('/api/workspaces');
-  $('saved-period').innerHTML = data.items.length ? data.items.map(entry => `<option value="${entry.period}">${NAMA_BULAN[Number(entry.period.slice(5))]} ${entry.period.slice(0, 4)} · ${entry.complete}/${entry.count} lengkap</option>`).join('') : '<option value="">Belum ada periode tersimpan</option>';
-  if (data.items.some(entry => entry.period === activePeriod())) $('saved-period').value = activePeriod();
-  $('btn-open-period').disabled = !data.items.length;
+  const select = $('saved-period');
+  select.innerHTML = data.items.length ? data.items.map(entry => `<option value="${entry.period}">${NAMA_BULAN[Number(entry.period.slice(5))]} ${entry.period.slice(0, 4)} · ${entry.complete}/${entry.count} lengkap</option>`).join('') : '<option value="">Belum ada periode tersimpan</option>';
+  if (data.items.some(entry => entry.period === activePeriod())) select.value = activePeriod();
+  select.disabled = !data.items.length;
+  if ($('btn-open-period')) $('btn-open-period').disabled = !data.items.length;
   await refreshRecoveryList();
 }
 async function refreshRecoveryList() {
@@ -289,11 +291,24 @@ function setupDiskWorkspace() {
     if (editorTemplates[field] && $(id).value !== resolveDateTemplate(editorTemplates[field], new Date($('edit-date').value + 'T12:00:00'))) delete editorTemplates[field];
   });
   const run = callback => async event => { try { await callback(event); } catch (error) { showToast(error.message, 'error', 16000); } };
-  $('btn-open-period').addEventListener('click', run(async () => {
-    if (!await flushAllDiskChanges()) return;
-    const data = await getSavedWorkspace($('saved-period').value);
-    if (data) await activateWorkspace(data);
-  }));
+  const openSelectedPeriod = run(async () => {
+    const select = $('saved-period');
+    const targetPeriod = select.value;
+    if (!targetPeriod || targetPeriod === activePeriod()) return;
+    if (!await flushAllDiskChanges()) {
+      select.value = activePeriod();
+      return;
+    }
+    const data = await getSavedWorkspace(targetPeriod);
+    if (!data) {
+      select.value = activePeriod();
+      return;
+    }
+    await activateWorkspace(data);
+    if (activePeriod() !== targetPeriod) select.value = activePeriod();
+  });
+  $('saved-period').addEventListener('change', openSelectedPeriod);
+  $('btn-open-period')?.addEventListener('click', openSelectedPeriod);
   $('btn-backup-project').addEventListener('click', run(backupProject));
   $('btn-import-project').addEventListener('click', () => $('project-backup-file').click());
   $('project-backup-file').addEventListener('change', run(async event => { try { await restoreProject(event.target.files[0]); } finally { event.target.value = ''; } }));

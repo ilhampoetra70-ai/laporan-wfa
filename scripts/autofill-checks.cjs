@@ -25,6 +25,20 @@ module.exports = async function checkAutofill(browser, check, output) {
   check('Preset still hides plan entry after using suggestions', await plan.isHidden());
   await detail.fill('Mengi');
   check('Suggestions appear while typing and stay within target column', await popup.isVisible() && await page.evaluate(() => autofillMatches.every(item => item.field === 'rincian_kerja')));
+  for (const zoomPct of [100, 80, 120]) {
+    await page.evaluate(z => { document.documentElement.style.zoom = z === 100 ? '' : `${z}%`; if (typeof placeAutofill === 'function' && autofillTarget) placeAutofill(); }, zoomPct);
+    await detail.fill('Mengi');
+    const noOverlap = await page.evaluate(() => {
+      const input = document.querySelector('[data-inline-field="rincian_kerja"][data-item-index="0"]');
+      const pop = document.getElementById('autofill-popup');
+      const ir = input.getBoundingClientRect();
+      const pr = pop.getBoundingClientRect();
+      return pr.width > 0 && pr.height > 0 && (pr.top >= ir.bottom - 1 || pr.bottom <= ir.top + 1);
+    });
+    check(`Suggestion popup does not cover textarea at ${zoomPct}% zoom`, noOverlap);
+  }
+  await page.evaluate(() => { document.documentElement.style.zoom = ''; });
+  await detail.fill('Mengi');
   check('Suggestions never overwrite typing automatically', await detail.inputValue() === 'Mengi' && await page.evaluate(() => appState.items[0].rincian_kerja === 'Mengi'));
   await page.keyboard.press('Enter');
   check('Enter without highlighted suggestion remains a newline', (await detail.inputValue()).includes('\n'));

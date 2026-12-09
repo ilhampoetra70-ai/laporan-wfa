@@ -7,6 +7,14 @@ dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.2] - 2026-12-09
+
+### Fixed
+- Memperbaiki posisi popover saran isian (`#autofill-popup`) agar tidak menutupi kolom teks yang sedang diketik, termasuk saat skala zoom tampilan diubah (`80%`–`130%`), menggunakan CSS Anchor Positioning (`position-area: block-end span-inline-end` + `position-try-fallbacks`) serta fallback JavaScript yang menyesuaikan nilai `zoom`.
+
+### Changed
+- Selector bulan pada **Laporan tersimpan** (`#saved-period`) kini langsung membuka periode terpilih saat diubah tanpa perlu mengklik tombol **Buka**.
+
 ## [1.2.1] - 2026-12-07
 
 ### Fixed

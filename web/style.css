@@ -460,7 +460,21 @@ input::placeholder,textarea::placeholder { color:var(--muted); opacity:1; }
 #rencana-form-title { margin-bottom:16px; }
 .preset-list-help { margin-bottom:12px; }
 .preset-item-actions { display:flex; flex-shrink:0; align-items:center; gap:2px; }
+.autofill-anchor-target { anchor-name:--autofill-anchor; }
 .autofill-popup { position:fixed; inset:auto; margin:0; padding:0; border:1px solid var(--line); border-radius:10px; background:var(--surface); color:var(--ink); box-shadow:var(--shadow-md); overflow:auto; font:13px/1.5 "Segoe UI",system-ui,sans-serif; }
+@supports (position-area: block-end) {
+  .autofill-popup[popover] {
+    position-anchor:--autofill-anchor;
+    inset:auto;
+    margin:0;
+    margin-block:6px;
+    position-area:block-end span-inline-end;
+    position-try-fallbacks:flip-block, flip-inline, flip-block flip-inline;
+    width:clamp(min(300px, calc(100vw - 24px)), anchor-size(width), min(460px, calc(100vw - 24px)));
+    max-width:calc(100vw - 24px);
+    max-height:min(320px, 45dvh);
+  }
+}
 .autofill-popup-heading { padding:11px 13px 7px; font-size:12px; font-weight:600; color:var(--muted); }
 #autofill-options { padding:0 5px 5px; }
 .autofill-option-row { display:flex; align-items:flex-start; gap:3px; }

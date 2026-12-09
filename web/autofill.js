@@ -64,10 +64,16 @@ function getAutofillMatches(input) {
     seen.add(normalized); return true;
   }).sort((a, b) => Number(b.resolved.toLocaleLowerCase('id-ID').startsWith(query)) - Number(a.resolved.toLocaleLowerCase('id-ID').startsWith(query))).slice(0, 5);
 }
+const AUTOFILL_SUPPORTS_ANCHOR = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('position-area: block-end') && CSS.supports('anchor-name: --a');
+
 function closeAutofill() {
   const popup = $('autofill-popup');
   if (popup?.matches(':popover-open')) popup.hidePopover();
-  if (autofillTarget) { autofillTarget.setAttribute('aria-expanded', 'false'); autofillTarget.removeAttribute('aria-activedescendant'); }
+  if (autofillTarget) {
+    autofillTarget.classList.remove('autofill-anchor-target');
+    autofillTarget.setAttribute('aria-expanded', 'false');
+    autofillTarget.removeAttribute('aria-activedescendant');
+  }
   autofillTarget = null; autofillMatches = []; autofillActive = -1;
 }
 function placeAutofill() {
@@ -75,13 +81,23 @@ function placeAutofill() {
   if (!autofillTarget?.isConnected || autofillTarget.hidden) { closeAutofill(); return; }
   const rect = autofillTarget.getBoundingClientRect();
   if (rect.bottom < 0 || rect.top > innerHeight || rect.right < 0 || rect.left > innerWidth) { closeAutofill(); return; }
-  const width = Math.min(Math.max(rect.width, 300), 460, innerWidth - 24);
+  if (AUTOFILL_SUPPORTS_ANCHOR) {
+    popup.style.width = '';
+    popup.style.left = '';
+    popup.style.top = '';
+    popup.style.maxHeight = '';
+    return;
+  }
+  const zoom = parseFloat(getComputedStyle(document.documentElement).zoom) || 1;
+  const vw = innerWidth / zoom, vh = innerHeight / zoom;
+  const left = rect.left / zoom, top = rect.top / zoom, bottom = rect.bottom / zoom, rectWidth = rect.width / zoom;
+  const width = Math.min(Math.max(rectWidth, 300), 460, vw - 24);
   popup.style.width = `${width}px`;
-  popup.style.left = `${Math.max(12, Math.min(rect.left, innerWidth - width - 12))}px`;
-  const below = innerHeight - rect.bottom - 18, above = rect.top - 18;
+  popup.style.left = `${Math.max(12, Math.min(left, vw - width - 12))}px`;
+  const below = vh - bottom - 18, above = top - 18;
   const openBelow = below >= 220 || below >= above;
   popup.style.maxHeight = `${Math.max(100, Math.min(320, openBelow ? below : above))}px`;
-  popup.style.top = `${openBelow ? rect.bottom + 6 : Math.max(12, rect.top - popup.offsetHeight - 6)}px`;
+  popup.style.top = `${openBelow ? bottom + 6 : Math.max(12, top - popup.offsetHeight - 6)}px`;
 }
 function showAutofill(input) {
   const matches = getAutofillMatches(input);
@@ -89,6 +105,7 @@ function showAutofill(input) {
   const popup = $('autofill-popup');
   if (autofillTarget && autofillTarget !== input) closeAutofill();
   autofillTarget = input; autofillMatches = matches; autofillActive = -1;
+  input.classList.add('autofill-anchor-target');
   input.setAttribute('role', 'combobox'); input.setAttribute('aria-autocomplete', 'list'); input.setAttribute('aria-haspopup', 'listbox'); input.setAttribute('aria-controls', 'autofill-options'); input.setAttribute('aria-expanded', 'true'); input.removeAttribute('aria-activedescendant');
   $('autofill-options').innerHTML = matches.map((item, index) => `<div class="autofill-option-row"><button type="button" class="autofill-choice" role="option" aria-selected="false" tabindex="-1" id="autofill-option-${index}" data-autofill-choice="${index}">${escapeHtml(item.resolved)}</button><button type="button" class="autofill-delete" tabindex="-1" data-autofill-delete="${index}" aria-label="Hapus saran ${escapeHtml(item.resolved)}" title="Hapus saran (Shift+Delete saat dipilih)">${icon('trash')}</button></div>`).join('');
   $('autofill-popup-label').textContent = `Saran ${AUTOFILL_FIELDS[autofillField(input)].toLocaleLowerCase('id-ID')}`;
