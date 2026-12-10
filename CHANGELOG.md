@@ -7,6 +7,15 @@ dan penomoran versi mengikuti [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-10
+
+### Fixed
+- Memperbaiki bug di mana isian profil pada dialog pengaturan awal tertimpa kembali oleh data default (`Nama Pegawai`) akibat `activateWorkspace()` memulihkan snapshot sesi lama (`restoreLastSession`) setelah wizard selesai, serta membatalkan timer autosave tertunda sebelum menyimpan onboarding.
+- Menyinkronkan profil pengguna baru ke seluruh workspace WFA maupun Dokumen Lembur yang masih berstatus placeholder default, serta memperbarui label unit kerja pada header aplikasi secara dinamis.
+
+### Changed
+- Mendesain ulang panduan pengaturan awal menjadi **modal khusus 5 langkah terfokus** (1. Identitas pegawai, 2. Jabatan & unit kerja, 3. Atasan langsung, 4. Dokumentasi & paraf opsional, 5. Jadwal awal & konfirmasi dengan tombol cepat **Ubah** per bagian), lengkap dengan progress bar, auto-fokus, navigasi tombol `Enter`, dan perlindungan penutupan tidak sengaja (`closedby="none"`).
+
 ## [1.2.2] - 2026-12-09
 
 ### Fixed

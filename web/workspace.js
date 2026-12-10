@@ -168,9 +168,9 @@ function setupEventListeners() {
   document.addEventListener('click', event => { if (!$('export-menu').contains(event.target)) $('export-menu').open = false; });
   document.addEventListener('keydown', event => { if (event.key === 'Escape' && $('export-menu').open) { $('export-menu').open = false; $('btn-export-menu').focus(); } });
   document.querySelectorAll('dialog').forEach(dialog => {
-    dialog.addEventListener('click', event => { if (event.target === dialog) requestCloseDialog(dialog); });
+    dialog.addEventListener('click', event => { if (event.target === dialog && dialog.getAttribute('closedby') !== 'none') requestCloseDialog(dialog); });
     dialog.addEventListener('cancel', event => { event.preventDefault(); requestCloseDialog(dialog); });
-    dialog.addEventListener('close', () => { document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; });
+    dialog.addEventListener('close', () => { dialog.returnValue = ''; document.body.style.overflow = document.querySelector('dialog[open]') ? 'hidden' : ''; });
   });
   window.addEventListener('beforeunload', event => {
     const saved = saveLastSession();
@@ -212,6 +212,10 @@ function updateOverviewStats() {
   $('stat-days-pattern').textContent = days.length ? days.map(day => day.replace("Jum'at", 'Jumat')).join(' · ') : 'Belum ada jadwal';
   $('stat-pegawai-name').textContent = appState.pegawai.nama || 'Nama belum diisi';
   $('stat-pegawai-role').textContent = appState.pegawai.jabatan || 'Lengkapi profil pegawai';
+  if ($('brand-unit-label')) {
+    const unit = String(appState.pegawai.unit_kerja || '').trim();
+    $('brand-unit-label').textContent = (unit && unit !== 'Unit Kerja / Instansi') ? unit : 'Bawaslu Kabupaten Tojo Una-Una';
+  }
   $('btn-profile-shortcut').textContent = (appState.pegawai.nama || 'Pegawai').split(/\s+/).filter(Boolean).slice(0, 2).map(word => word[0]).join('').toUpperCase();
   $('tab-badge-count').textContent = count;
   $('completeness-status').textContent = `${appState.items.filter(isComplete).length} dari ${count} kegiatan terisi lengkap`;
@@ -355,7 +359,9 @@ function requestCloseDialog(dialog) {
   else if (dialog.id === 'modal-documentation-dialog') closeDocumentation();
   else if (dialog.id === 'modal-preview-dialog') closePreviewModal();
   else if (dialog.id === 'modal-preset-dialog') closePresetModal();
-  else dialog.close();
+  else if (dialog.id === 'modal-onboarding-wizard') {
+    if (typeof window.requestCloseOnboardingWizard === 'function') window.requestCloseOnboardingWizard();
+  } else dialog.close();
 }
 function editorValues() { return ['edit-date', 'edit-rencana', 'edit-rincian', 'edit-output', 'edit-link'].map(id => $(id).value); }
 function editorChanged() { return JSON.stringify(editorValues()) !== editorSnapshot; }

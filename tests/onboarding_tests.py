@@ -168,12 +168,76 @@ class OnboardingTestSuite(unittest.TestCase):
         status, html_bytes = self.request("GET", "/")
         self.assertEqual(status, 200)
         html = html_bytes.decode("utf-8")
-        for marker in ("modal-onboarding-wizard", "btn-open-onboarding-wizard", "onboarding.js", "onb-nama"):
+        for marker in (
+            "modal-onboarding-wizard",
+            "btn-open-onboarding-wizard",
+            "onboarding.js",
+            "onb-nama",
+            "onb-step-5",
+            "onboarding-step-counter",
+            'closedby="none"',
+        ):
             self.assertIn(marker, html)
 
         status_js, js_bytes = self.request("GET", "/onboarding.js")
         self.assertEqual(status_js, 200)
         self.assertIn("maybeShowOnboardingWizard", js_bytes.decode("utf-8"))
+
+    def test_06_onboarding_replaces_existing_placeholder_wfa_and_lembur_workspaces(self):
+        # Simulate fresh-startup placeholder workspaces saved before user completes onboarding
+        ws_items = generator.generate_schedule_items(2026, 12, [1, 4], generator.DEFAULT_PEGAWAI)
+        store.save(
+            "2026-12",
+            {
+                "version": 1,
+                "year": 2026,
+                "month": 12,
+                "weekdays": [1, 4],
+                "items": ws_items,
+                "pegawai": dict(generator.DEFAULT_PEGAWAI),
+            },
+            0,
+        )
+        lws = lembur_store.default_lembur(2026, 12, generator.DEFAULT_PEGAWAI)
+        lembur_store.save("2026-12", lws, 0)
+
+        # User completes onboarding targeting a DIFFERENT initial month (2026-11)
+        payload = {
+            "pegawai": {
+                "nama": "Ahmad Fauzi, S.H",
+                "status_pegawai": "PNS",
+                "nip": "199208102019031004",
+                "jabatan": "Analis Hukum",
+                "unit_kerja": "Sekretariat Bawaslu Kabupaten Donggala",
+                "atasan_langsung": "Ir. Rahmat Hidayat",
+                "jabatan_atasan": "Kepala Sekretariat",
+                "kota_ttd": "Donggala",
+                "link_dok": "https://drive.google.com/drive/folders/test",
+            },
+            "lemburDefaults": {
+                "instansi_lengkap": "Bawaslu Kabupaten Donggala",
+                "instansi_header": "BAWASLU KABUPATEN DONGGALA",
+                "nip_atasan": "19750202 200112 1 001",
+            },
+            "year": 2026,
+            "month": 11,
+            "weekdays": [1, 3],
+        }
+        status, body = self.request("POST", "/api/onboarding/complete", payload)
+        self.assertEqual(status, 200, body.decode("utf-8", errors="replace"))
+
+        # Both the chosen month (2026-11) and previously auto-created placeholder month (2026-12) must use real profile
+        ws_dec = store.load("2026-12")
+        self.assertIsNotNone(ws_dec)
+        self.assertEqual(ws_dec["pegawai"]["nama"], "Ahmad Fauzi, S.H")
+        self.assertEqual(ws_dec["pegawai"]["unit_kerja"], "Sekretariat Bawaslu Kabupaten Donggala")
+
+        # Existing placeholder Dokumen Lembur workspace must also be updated
+        lws_dec = lembur_store.load("2026-12")
+        self.assertIsNotNone(lws_dec)
+        self.assertEqual(lws_dec["header"]["nama_pelaksana"], "Ahmad Fauzi, S.H")
+        self.assertEqual(lws_dec["header"]["instansi_header"], "BAWASLU KABUPATEN DONGGALA")
+        self.assertEqual(lws_dec["header"]["nama_atasan"], "Ir. Rahmat Hidayat")
 
 
 if __name__ == "__main__":

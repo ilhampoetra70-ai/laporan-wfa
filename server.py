@@ -386,6 +386,30 @@ class WFAAppServer(BaseHTTPRequestHandler):
                 updated_ws['pegawai'] = pegawai
                 saved_ws = store.save(key, updated_ws, existing_ws['revision'], checkpoint=True)
 
+            # Sync any untouched placeholder workspaces created during startup before onboarding completed.
+            default_name = generator.DEFAULT_PEGAWAI['nama']
+            for meta in store.list_workspaces():
+                period_key = meta.get('period')
+                if not period_key or period_key == key:
+                    continue
+                other_ws = store.load(period_key)
+                if other_ws and other_ws.get('pegawai', {}).get('nama') == default_name:
+                    patched_ws = dict(other_ws)
+                    patched_ws['pegawai'] = pegawai
+                    store.save(period_key, patched_ws, other_ws['revision'])
+
+            # Sync any placeholder Dokumen Lembur workspaces that still hold default profile values.
+            for lmeta in lembur_store.list_periods():
+                lkey = lmeta.get('period')
+                if not lkey:
+                    continue
+                lws = lembur_store.load(lkey)
+                if lws and lws.get('header', {}).get('nama_pelaksana') == default_name:
+                    fresh_lws = lembur_store.default_lembur(lws['year'], lws['month'], pegawai, lembur_defs)
+                    patched_lws = dict(lws)
+                    patched_lws['header'] = fresh_lws['header']
+                    lembur_store.save(lkey, patched_lws, lws['revision'])
+
             return {'settings': saved_settings, 'workspace': saved_ws, 'skipped': False}
 
     def _send_download(self, data, content_type, filename):

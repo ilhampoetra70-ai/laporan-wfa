@@ -106,6 +106,18 @@ async function flushAllDiskChanges() {
   if (!ok) showToast('Perubahan belum tersimpan. Selesaikan masalah penyimpanan atau simpan salinan perubahan dahulu.', 'error', 12000);
   return ok;
 }
+async function prepareForOnboardingCommit() {
+  clearTimeout(diskTimer);
+  clearTimeout(settingsTimer);
+  diskDirty = false;
+  settingsDirty = false;
+  if (diskSavePromise) { try { await diskSavePromise; } catch {} }
+  if (settingsSavePromise) { try { await settingsSavePromise; } catch {} }
+  clearTimeout(diskTimer);
+  clearTimeout(settingsTimer);
+  diskDirty = false;
+  settingsDirty = false;
+}
 async function getSavedWorkspace(key) {
   try { return await fetchJSON(`/api/workspaces/${key}`); }
   catch (error) { if (error.status === 404) return null; throw error; }
@@ -173,14 +185,28 @@ async function finishWorkspaceStartup(data) {
     $('renderer-status').textContent = health.renderer.word_installed ? 'PDF dan pratinjau memakai Word di laptop ini.' : 'Word belum terdeteksi. Unduhan DOCX tetap tersedia; PDF dan pratinjau memerlukan Word.';
   }).catch(() => { $('renderer-status').textContent = 'Status Word belum dapat diperiksa. Unduhan DOCX tetap tersedia.'; });
 }
-async function activateWorkspace(data, force = false) {
+async function activateWorkspace(data, force = false, options = {}) {
+  const skipSessionRestore = Boolean(options && options.skipSessionRestore);
   if (!force && !await flushAllDiskChanges()) return;
   if (!force && profileChanged() && !confirm('Isian profil belum diterapkan. Buka periode lain dan tinggalkan isian tersebut?')) return;
-  saveLastSession(); diskLoading = true;
+  const previousSessionKey = LAST_SESSION_KEY;
+  if (!skipSessionRestore) saveLastSession();
+  diskLoading = true;
   setWorkspaceIdentity(data);
+  if (skipSessionRestore) {
+    try {
+      localStorage.removeItem(previousSessionKey);
+      localStorage.removeItem(LAST_SESSION_KEY);
+    } catch {}
+  }
   Object.assign(appState, { year: data.year, month: data.month, weekdays: data.weekdays, items: data.items, pegawai: data.pegawai, lastResetId: data.lastResetId || null, ready: true });
   clearFilters(false); populatePegawaiForm(); populateScheduleForm(); renderScheduleView();
-  restoreLastSession(readStorage(LAST_SESSION_KEY, null));
+  if (skipSessionRestore) {
+    store('wfa_pegawai', appState.pegawai);
+    saveLastSession();
+  } else {
+    restoreLastSession(readStorage(LAST_SESSION_KEY, null));
+  }
   store(DRAFT_KEY, draftSnapshot()); diskLoading = false;
   refreshDiskStatus(); await refreshPeriodLibrary();
 }
