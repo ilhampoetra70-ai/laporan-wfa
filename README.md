@@ -14,7 +14,7 @@ python -m pip install -r requirements.txt
 
 Microsoft Word desktop diperlukan untuk PDF, pratinjau, ZIP dokumen, dan simpan seluruh dokumen. Unduhan DOCX dapat dibuat tanpa menjalankan Word. Semua proses berlangsung lokal.
 
-Versi desktop portable memakai WebView2 Evergreen. Ekstrak [ZIP rilis](dist/Laporan-WFA-Portable-20261107-211509.zip), lalu buka **Laporan WFA.exe**. Python dan Node sudah tidak diperlukan pada paket tersebut. Panduan kebutuhan Windows, lokasi data, dan pembaruan ada di [PORTABLE.md](PORTABLE.md). Ukuran dan bukti pengujiannya dicatat dalam [laporan build](BUILD_PORTABLE_WFA_2026.md).
+Versi desktop portable memakai WebView2 Evergreen. Unduh paket rilis terbaru dari [GitHub Releases](https://github.com/ilhampoetra70-ai/laporan-wfa/releases), ekstrak berkas ZIP, lalu buka **Laporan WFA.exe**. Python dan Node sudah tidak diperlukan pada paket tersebut. Panduan kebutuhan Windows, lokasi data, dan pembaruan ada di [PORTABLE.md](PORTABLE.md).
 
 ## Mengisi laporan
 
@@ -73,3 +73,22 @@ Uji ekspor menjalankan Word sungguhan dan membandingkan piksel pratinjau, PDF, s
 `scripts/ui-smoke.cjs` menjadi pintasan ke suite browser saat ini. Modul pemeriksaan lama yang belum digunakan suite ini merekam kontrak sebelum penyimpanan per bulan, termasuk asumsi Oktober 2026 dan draf per browser. Gunakan suite utama di atas untuk versi ini. Pemeriksaan PDF splitter tetap terpisah dari web laporan.
 
 Pengaturan teknis opsional: `WFA_DATA_DIR`, `WFA_EXPORT_DIR`, `WFA_RENDER_TIMEOUT`; direktori data harus dapat ditulis. Gunakan `python server.py 8080 --no-browser` untuk menjalankan server tanpa membuka tab.
+
+## Privasi (Privacy Policy)
+
+Laporan WFA dirancang sepenuhnya **lokal / offline-first**:
+- Seluruh data profil, laporan WFA, dokumen lembur, foto dokumentasi, dan paraf disimpan hanya pada komputer pengguna (`data/` dan `exports/`).
+- Aplikasi **tidak mengumpulkan, melacak, atau mengirim data pribadi maupun telemetri** ke server eksternal mana pun.
+- Koneksi jaringan hanya dilakukan secara opsional ketika pengguna memeriksa atau mengunduh pembaruan aplikasi dari GitHub Releases (dapat dinonaktifkan pada pengaturan pembaruan).
+
+## Code Signing Policy
+
+Free code signing on Windows is provided by [SignPath.io](https://signpath.io/), using a certificate by the [SignPath Foundation](https://signpath.org/) (program *open-source* dalam proses pengajuan/integrasi).
+
+- **Committers & Reviewers**: Maintainer repositori `ilhampoetra70-ai/laporan-wfa`.
+- **Approvers**: Pemilik repositori (`ilhampoetra70-ai`).
+- **Build & Release Pipeline**: Seluruh paket rilis resmi dibangun secara otomatis dan transparan dari tag rilis `v*.*.*` melalui [GitHub Actions](.github/workflows/release.yml) tanpa intervensi biner manual.
+
+## Lisensi (License)
+
+Proyek ini dirilis sebagai perangkat lunak sumber terbuka (*open source*) di bawah lisensi **MIT** — lihat berkas [LICENSE](LICENSE).
