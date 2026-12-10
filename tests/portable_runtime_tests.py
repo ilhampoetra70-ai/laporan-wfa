@@ -134,6 +134,69 @@ class PortableRuntimeTests(unittest.TestCase):
             self.assertIsNotNone(node)
             self.assertEqual(node.attrib.get("enabled"), "true")
 
+    def test_06_code_signing_hook_skips_when_unconfigured_and_enforces_required(self):
+        rilis = _load_rilis_versi()
+        with tempfile.TemporaryDirectory(prefix="wfa-test-sign-") as td:
+            app_dir = Path(td) / "Laporan WFA"
+            app_dir.mkdir(parents=True, exist_ok=True)
+            (app_dir / "Laporan WFA.exe").write_bytes(b"MZ-stub")
+
+            self.assertFalse(rilis.maybe_sign_portable_exe(app_dir, env={}))
+            with self.assertRaises(RuntimeError) as ctx:
+                rilis.maybe_sign_portable_exe(app_dir, env={"CODESIGN_REQUIRED": "1"})
+            self.assertIn("CODESIGN_REQUIRED", str(ctx.exception))
+
+    def test_07_code_signing_hook_decodes_base64_signs_and_scrubs_password(self):
+        import base64
+        import types
+
+        rilis = _load_rilis_versi()
+        with tempfile.TemporaryDirectory(prefix="wfa-test-sign2-") as td:
+            tmp = Path(td)
+            app_dir = tmp / "Laporan WFA"
+            app_dir.mkdir(parents=True, exist_ok=True)
+            exe = app_dir / "Laporan WFA.exe"
+            exe.write_bytes(b"MZ-stub")
+            fake_tool = tmp / "signtool.exe"
+            fake_tool.write_bytes(b"tool")
+            seen_cmds = []
+            seen_pfx_paths = []
+
+            def fake_run(cmd, **kwargs):
+                seen_cmds.append(list(cmd))
+                pfx_idx = cmd.index("/f") + 1
+                pfx_file = Path(cmd[pfx_idx])
+                seen_pfx_paths.append(pfx_file)
+                self.assertEqual(pfx_file.read_bytes(), b"FAKE-PFX-CONTENT")
+                return types.SimpleNamespace(returncode=0, stdout="Successfully signed", stderr="")
+
+            env = {
+                "CODESIGN_PFX_BASE64": base64.b64encode(b"FAKE-PFX-CONTENT").decode("ascii"),
+                "CODESIGN_PFX_PASSWORD": "super-secret-password",
+                "CODESIGN_TIMESTAMP_URL": "http://timestamp.example.test",
+            }
+            with patch.object(rilis, "find_signtool", return_value=fake_tool), patch.object(rilis.subprocess, "run", side_effect=fake_run):
+                self.assertTrue(rilis.maybe_sign_portable_exe(app_dir, env=env))
+
+            self.assertEqual(len(seen_cmds), 1)
+            cmd = seen_cmds[0]
+            self.assertIn("/fd", cmd)
+            self.assertIn("SHA256", cmd)
+            self.assertIn("/tr", cmd)
+            self.assertIn("http://timestamp.example.test", cmd)
+            self.assertIn("/td", cmd)
+            self.assertFalse(seen_pfx_paths[0].exists(), "Temporary PFX file must be removed after signing")
+
+            # Verify password scrubbing on failure
+            def fail_run(cmd, **kwargs):
+                return types.SimpleNamespace(returncode=1, stdout="", stderr="Error with super-secret-password")
+
+            with patch.object(rilis, "find_signtool", return_value=fake_tool), patch.object(rilis.subprocess, "run", side_effect=fail_run):
+                with self.assertRaises(RuntimeError) as ctx:
+                    rilis.maybe_sign_portable_exe(app_dir, env=env)
+                self.assertNotIn("super-secret-password", str(ctx.exception))
+                self.assertIn("***", str(ctx.exception))
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,5 +1,6 @@
 """1-command release automation: SemVer bump, Portable/Source ZIP build, SHA-256, latest.json, and git tag/push."""
 import argparse
+import base64
 from datetime import date
 import hashlib
 import importlib.util
@@ -221,6 +222,117 @@ def _resolve_build_python(root: Path, no_install: bool = False) -> Path:
     return env_python
 
 
+DEFAULT_TIMESTAMP_URL = "http://timestamp.digicert.com"
+
+
+def find_signtool() -> Path | None:
+    """Locate Windows SDK signtool.exe from PATH or standard Windows Kits directories."""
+    on_path = shutil.which("signtool") or shutil.which("signtool.exe")
+    if on_path:
+        return Path(on_path)
+    kits_root = Path(os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")) / "Windows Kits" / "10" / "bin"
+    if kits_root.is_dir():
+        candidates = sorted(kits_root.glob("*/x64/signtool.exe"), reverse=True)
+        if candidates:
+            return candidates[0]
+        fallback = kits_root / "x64" / "signtool.exe"
+        if fallback.is_file():
+            return fallback
+    return None
+
+
+def sign_windows_executable(
+    exe_path: Path,
+    *,
+    pfx_path: Path,
+    pfx_password: str = "",
+    timestamp_url: str = DEFAULT_TIMESTAMP_URL,
+    description: str = APP_NAME,
+    signtool: Path | None = None,
+) -> None:
+    """Sign a Windows PE executable with Authenticode SHA-256 + RFC 3161 timestamp."""
+    exe = Path(exe_path)
+    pfx = Path(pfx_path)
+    if not exe.is_file():
+        raise FileNotFoundError(f"Berkas EXE untuk ditandatangani tidak ditemukan: {exe}")
+    if not pfx.is_file():
+        raise FileNotFoundError(f"Berkas sertifikat PFX tidak ditemukan: {pfx}")
+    tool = signtool or find_signtool()
+    if tool is None or not Path(tool).is_file():
+        raise RuntimeError(
+            "signtool.exe tidak ditemukan. Pasang Windows 10/11 SDK atau jalankan di GitHub Actions windows-latest."
+        )
+
+    cmd = [str(tool), "sign", "/fd", "SHA256", "/f", str(pfx)]
+    if pfx_password:
+        cmd += ["/p", pfx_password]
+    if timestamp_url:
+        cmd += ["/tr", timestamp_url, "/td", "SHA256"]
+    if description:
+        cmd += ["/d", description]
+    cmd.append(str(exe))
+
+    proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if proc.returncode != 0:
+        detail = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
+        if pfx_password:
+            detail = detail.replace(pfx_password, "***")
+        raise RuntimeError(f"Code signing gagal untuk {exe.name} (kode {proc.returncode}): {detail}")
+
+
+def maybe_sign_portable_exe(
+    app_dir: Path,
+    exe_name: str = PORTABLE_EXE_NAME,
+    *,
+    env: dict[str, str] | None = None,
+) -> bool:
+    """Sign Portable EXE when CODESIGN_PFX_PATH or CODESIGN_PFX_BASE64 is configured."""
+    source_env = os.environ if env is None else env
+    pfx_path_str = (source_env.get("CODESIGN_PFX_PATH") or "").strip()
+    pfx_b64 = (source_env.get("CODESIGN_PFX_BASE64") or "").strip()
+    pfx_password = source_env.get("CODESIGN_PFX_PASSWORD") or ""
+    timestamp_url = (source_env.get("CODESIGN_TIMESTAMP_URL") or DEFAULT_TIMESTAMP_URL).strip()
+    required = (source_env.get("CODESIGN_REQUIRED") or "").strip().lower() in {"1", "true", "yes", "on"}
+
+    if not pfx_path_str and not pfx_b64:
+        if required:
+            raise RuntimeError(
+                "CODESIGN_REQUIRED aktif tetapi CODESIGN_PFX_PATH maupun CODESIGN_PFX_BASE64 belum diatur."
+            )
+        return False
+
+    exe_path = Path(app_dir) / exe_name
+    if pfx_path_str:
+        sign_windows_executable(
+            exe_path,
+            pfx_path=Path(pfx_path_str),
+            pfx_password=pfx_password,
+            timestamp_url=timestamp_url,
+            description=APP_NAME,
+        )
+        return True
+
+    try:
+        raw_pfx = base64.b64decode(pfx_b64, validate=True)
+    except Exception as error:
+        raise RuntimeError("CODESIGN_PFX_BASE64 tidak valid (bukan Base64 yang benar).") from error
+
+    with tempfile.TemporaryDirectory(prefix="wfa-codesign-") as tmp_str:
+        temp_pfx = Path(tmp_str) / "codesign.pfx"
+        temp_pfx.write_bytes(raw_pfx)
+        try:
+            sign_windows_executable(
+                exe_path,
+                pfx_path=temp_pfx,
+                pfx_password=pfx_password,
+                timestamp_url=timestamp_url,
+                description=APP_NAME,
+            )
+        finally:
+            temp_pfx.unlink(missing_ok=True)
+    return True
+
+
 def write_portable_exe_config(app_dir: Path, exe_name: str = PORTABLE_EXE_NAME) -> Path:
     """Write <exe>.config with loadFromRemoteSources so MOTW-tagged releases load pythonnet cleanly."""
     app_dir = Path(app_dir)
@@ -302,6 +414,7 @@ def build_portable_zip(
 
         app_dir = build_dir / "dist" / "Laporan WFA"
         write_portable_exe_config(app_dir)
+        signed = maybe_sign_portable_exe(app_dir)
         shutil.copy2(root / "PORTABLE.md", app_dir / "PORTABLE.md")
         shutil.copy2(root / "CHANGELOG.md", app_dir / "CHANGELOG.md")
         build_script = root / "scripts" / "build-portable.py"
@@ -320,6 +433,7 @@ def build_portable_zip(
                     "version": clean_ver,
                     "architecture": "windows-x64",
                     "renderer": "WebView2 Evergreen",
+                    "signed": signed,
                 },
                 indent=2,
             ),

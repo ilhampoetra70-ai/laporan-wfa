@@ -52,13 +52,18 @@ jobs:
           python scripts/check-launcher.py
 
       - name: Build Portable ZIP, Source ZIP, SHA-256, and latest.json
+        env:
+          CODESIGN_PFX_BASE64: ${{ secrets.CODESIGN_PFX_BASE64 }}
+          CODESIGN_PFX_PASSWORD: ${{ secrets.CODESIGN_PFX_PASSWORD }}
+          CODESIGN_TIMESTAMP_URL: ${{ secrets.CODESIGN_TIMESTAMP_URL }}
+          CODESIGN_REQUIRED: ${{ vars.CODESIGN_REQUIRED }}
         run: |
           python packaging/rilis_versi.py --skip-tests --repo "${{ github.repository }}"
 
       - name: Extract release notes from CHANGELOG.md
         shell: pwsh
         run: |
-          python -c "from pathlib import Path; from app_version import APP_VERSION; from app_updater import extract_changelog_section; notes = extract_changelog_section('CHANGELOG.md', APP_VERSION) or 'Rilis versi v' + APP_VERSION; Path('dist/release-notes.md').write_text(notes, encoding='utf-8')"
+          python -c "import json, zipfile; from pathlib import Path; from app_version import APP_VERSION; from app_updater import extract_changelog_section; notes = extract_changelog_section('CHANGELOG.md', APP_VERSION) or 'Rilis versi v' + APP_VERSION; zips = sorted(Path('dist').glob('Laporan-WFA-Portable-*.zip')); signed = False; zf = zipfile.ZipFile(zips[0]) if zips else None; info_name = next((n for n in (zf.namelist() if zf else []) if n.endswith('/release-info.json')), None); signed = bool(json.loads(zf.read(info_name).decode('utf-8')).get('signed')) if (zf and info_name) else False; zf and zf.close(); suffix = '' if signed else '\n\n> **Catatan Windows SmartScreen (instalasi pertama):** Paket ini belum ditandatangani sertifikat digital. Sebelum mengekstrak file ZIP, klik kanan file `.zip` -> **Properties** -> centang **Unblock** -> **OK**; atau saat peringatan SmartScreen muncul, klik **More info** -> **Run anyway**.\n'; Path('dist/release-notes.md').write_text(notes.strip() + suffix, encoding='utf-8')"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
